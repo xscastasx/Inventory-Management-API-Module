@@ -8,10 +8,12 @@ namespace InventoryManagement.API.Services
     public class ProductService
     {
         private readonly AppDbContext _db;
+        private readonly ServiceHelpers _helpers;
 
-        public ProductService(AppDbContext db)
+        public ProductService(AppDbContext db, ServiceHelpers helpers)
         {
             _db = db;
+            _helpers = helpers;
         }
 
         public async Task<List<Product>> GetAllProductsAsync()
@@ -167,11 +169,7 @@ namespace InventoryManagement.API.Services
                 return null;
             }
 
-            bool categoryExists = await _db.Categories.AnyAsync(c => c.Id == dto.CategoryId);
-            if (!categoryExists)
-                return null;
-
-            if (!await _helpers.CategoryExists(dto.CategoryId))
+            if (!await _helpers.CategoryExistsAsync(dto.CategoryId))
             {
                 return null;
             }
@@ -197,7 +195,12 @@ namespace InventoryManagement.API.Services
                 return null;
 
             if (dto.Name is not null)
+            {
+                if (await ProductNameExistsAsync(dto.Name))
+                    return null;
+
                 product.Name = dto.Name;
+            }
 
             if (dto.Price is not null)
                 product.Price = dto.Price.Value;
@@ -216,6 +219,9 @@ namespace InventoryManagement.API.Services
             if (product is null)
                 return false;
 
+            if (product.Stock > 0)
+                return false;
+
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
 
@@ -227,7 +233,7 @@ namespace InventoryManagement.API.Services
             return await _db.Products.Include(p => p.Category).Where(p => p.Name.Contains(query)).ToListAsync();
         }
 
-        public async Task<bool> ProductNameExistsAsync(string name)
+        private async Task<bool> ProductNameExistsAsync(string name)
         {
             return await _db.Products.AnyAsync(p => p.Name == name);
         }

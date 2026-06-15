@@ -23,8 +23,11 @@ builder.Services.AddValidatorsFromAssemblyContaining<ProductQueryDTOValidator>()
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ProductTypeService>();
+
 
 
 var app = builder.Build();

@@ -9,11 +9,12 @@ namespace InventoryManagement.API.Services
     public class ProductTypeService
     {
         private readonly AppDbContext _db;
-        private ServiceHelpers _helpers;
+        private readonly ServiceHelpers _helpers;
 
-        public ProductTypeService(AppDbContext db)
+        public ProductTypeService(AppDbContext db, ServiceHelpers helpers)
         {
             _db = db;
+            _helpers = helpers;
         }
 
         public async Task<ProductType> CreateProductTypeAsync(ProductTypeCreateDTO dto)
@@ -22,7 +23,6 @@ namespace InventoryManagement.API.Services
             {
                 return null;
             }
-
 
             var productType = new ProductType
             {
@@ -57,8 +57,12 @@ namespace InventoryManagement.API.Services
 
             if (dto.Name is not null)
             {
-               updatedType.Name = dto.Name;
+                if (await ProductTypeNameExistsAsync(dto.Name))
+                    return null;
+
+                updatedType.Name = dto.Name;
             }
+
 
             await _db.SaveChangesAsync();
 
@@ -81,7 +85,7 @@ namespace InventoryManagement.API.Services
             return true;
         }
 
-        public async Task<bool> ProductTypeNameExistsAsync(string name)
+        private async Task<bool> ProductTypeNameExistsAsync(string name)
         {
             return await _db.ProductTypes
                 .AnyAsync(x => x.Name == name);
