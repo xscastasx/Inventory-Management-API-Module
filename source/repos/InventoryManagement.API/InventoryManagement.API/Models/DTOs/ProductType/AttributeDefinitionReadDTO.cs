@@ -6,7 +6,7 @@ namespace InventoryManagement.API.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public AttributeDataType DataType { get; set; }
+        public string DataType { get; set; }
         public bool IsRequired { get; set; }
     }
 }

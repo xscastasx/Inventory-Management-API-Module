@@ -5,11 +5,11 @@
         public int Id { get; set; }
 
         public int ProductTypeId { get; set; }
-        public ProductType? ProductType { get; set; }
+        public ProductType ProductType { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; set; }
 
-        public AttributeDataType DataType { get; set; }
+        public string DataType { get; set; }
 
         public bool IsRequired { get; set; }
     }

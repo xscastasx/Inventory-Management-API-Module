@@ -6,9 +6,6 @@ namespace InventoryManagement.API.Models
     {
         public int AttributeDefinitionId { get; set; }
 
-        public string? ValueString { get; set; }
-        public decimal? ValueNumber { get; set; }
-        public bool? ValueBoolean { get; set; }
-        public DateTime? ValueDate { get; set; }
+        public string Value { get; set; }
     }
 }

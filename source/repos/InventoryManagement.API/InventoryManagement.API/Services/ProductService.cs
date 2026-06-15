@@ -228,6 +228,98 @@ namespace InventoryManagement.API.Services
             return true;
         }
 
+        private bool TryParseTypedValue(string dataType, string value,
+    out decimal? number, out bool? boolean, out DateTime? date)
+        {
+            number = null;
+            boolean = null;
+            date = null;
+
+            switch (dataType)
+            {
+                case "number":
+                case "decimal":
+                    if (decimal.TryParse(value, out var n))
+                    {
+                        number = n;
+                        return true;
+                    }
+                    return false;
+
+                case "boolean":
+                    if (bool.TryParse(value, out var b))
+                    {
+                        boolean = b;
+                        return true;
+                    }
+                    return false;
+
+                case "date":
+                    if (DateTime.TryParse(value, out var d))
+                    {
+                        date = d;
+                        return true;
+                    }
+                    return false;
+
+                case "string":
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+        public async Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value)
+        {
+            var product = await _db.Products
+                .Include(p => p.AttributeValues)
+                .Include(p => p.ProductType)
+                .ThenInclude(pt => pt.AttributeDefinitions)
+                .FirstOrDefaultAsync(p => p.Id == productId);
+
+            if (product is null)
+                return false;
+
+            var definition = product.ProductType.AttributeDefinitions
+                .FirstOrDefault(d => d.Id == definitionId);
+
+            if (definition is null)
+                return false;
+
+            if (definition.IsRequired && string.IsNullOrWhiteSpace(value))
+                return false;
+
+            if (!TryParseTypedValue(definition.DataType, value,
+                out var number, out var boolean, out var date))
+                return false;
+
+            var existing = product.AttributeValues
+                .FirstOrDefault(v => v.AttributeDefinitionId == definitionId);
+
+            if (existing is null)
+            {
+                existing = new ProductAttributeValue
+                {
+                    AttributeDefinitionId = definitionId,
+                    Value = value,
+                    ValueNumber = number,
+                    ValueBoolean = boolean,
+                    ValueDate = date
+                };
+                product.AttributeValues.Add(existing);
+            }
+            else
+            {
+                existing.Value = value;
+                existing.ValueNumber = number;
+                existing.ValueBoolean = boolean;
+                existing.ValueDate = date;
+            }
+
+            await _db.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<List<Product>> SearchProductsAsync(string query)
         {
             return await _db.Products.Include(p => p.Category).Where(p => p.Name.Contains(query)).ToListAsync();

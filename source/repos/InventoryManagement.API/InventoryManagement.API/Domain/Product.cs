@@ -16,7 +16,7 @@ namespace InventoryManagement.API.Domain
         public int ProductTypeId { get; set; }
         public ProductType? ProductType { get; set; }
 
-        public List<ProductAttributeValue> Attributes { get; set; } = new();
+        public List<ProductAttributeValue> AttributeValues { get; set; } = new();
 
 
         // EF Core requires this
