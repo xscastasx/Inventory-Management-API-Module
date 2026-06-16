@@ -2,11 +2,13 @@
 
 namespace InventoryManagement.API.Models
 {
-    public class AttributeReadDTO
+    public class AttributeReadDTO //DTO for Reading an attribute
     {
-        public int AttributeDefinitionId { get; set; }
+        public int AttributeDefinitionId { get; set; } //Foreing key that links the defintion of an attribute to an attribute
         public string Name { get; set; } = string.Empty;
         public string DataType { get; set; }
+
+        //The following properties are nullable as they are intended for searching purposes
 
         public string? ValueString { get; set; }
         public decimal? ValueNumber { get; set; }

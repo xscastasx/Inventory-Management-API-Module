@@ -18,8 +18,6 @@ namespace InventoryManagement.API.Domain
 
         public List<ProductAttributeValue> AttributeValues { get; set; } = new();
 
-
-        // EF Core requires this
         public Product() { }
 
         // Optional convenience constructor

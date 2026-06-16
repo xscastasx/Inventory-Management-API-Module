@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : DbContext //Setting up the database
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)

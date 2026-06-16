@@ -2,10 +2,10 @@
 
 namespace InventoryManagement.API.Models
 {
-    public class AttributeValueDTO
+    public class AttributeValueDTO //DTO that contains data for the value of an attribute
     {
-        public int AttributeDefinitionId { get; set; }
+        public int AttributeDefinitionId { get; set; } //Foreing key that links an attribute definition to a value
 
-        public string Value { get; set; }
+        public string Value { get; set; } //The actual value of the attribute
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace InventoryManagement.API.Models
 {
-    public class ProductReadDTO
+    public class ProductReadDTO //DTO for Reading a Product
     {
         public int Id { get; set; }
         public string Name { get; set; }

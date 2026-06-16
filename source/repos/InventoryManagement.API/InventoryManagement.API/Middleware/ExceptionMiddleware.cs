@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace InventoryManagement.API.Middleware
 {
-    public class ExceptionMiddleware
+    public class ExceptionMiddleware //Middleware for handling exceptiosn
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionMiddleware> _logger;
@@ -15,7 +15,7 @@ namespace InventoryManagement.API.Middleware
             _logger = logger;
         }
 
-        public async Task InvokeAsync(HttpContext context)
+        public async Task InvokeAsync(HttpContext context) //Method for handling exceptions
         {
             try
             {

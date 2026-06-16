@@ -2,7 +2,7 @@
 
 namespace InventoryManagement.API.Models
 {
-    public class AttributeDefinitionReadDTO
+    public class AttributeDefinitionReadDTO //DTO for Reading the definition of an attribute
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
