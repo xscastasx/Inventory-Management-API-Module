@@ -17,7 +17,7 @@ namespace InventoryManagement.API.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.Category", b =>
+            modelBuilder.Entity("Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -25,49 +25,26 @@ namespace InventoryManagement.API.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("InventoryManagement.API.Domain.Product", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ProductTypeId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Stock")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
 
                     b.HasIndex("ProductTypeId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.ProductAttributeDefinition", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.AttributeDefinition", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("DataType")
                         .IsRequired()
@@ -87,25 +64,10 @@ namespace InventoryManagement.API.Migrations
 
                     b.HasIndex("ProductTypeId");
 
-                    b.ToTable("ProductAttributeDefinitions");
+                    b.ToTable("AttributeDefinitions");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.ProductType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ProductTypes");
-                });
-
-            modelBuilder.Entity("ProductAttributeValue", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.AttributeValue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -136,31 +98,69 @@ namespace InventoryManagement.API.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("ProductAttributeValues");
+                    b.ToTable("AttributeValues");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.Product", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.Product", b =>
                 {
-                    b.HasOne("InventoryManagement.API.Domain.Category", "Category")
-                        .WithMany("Products")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
 
-                    b.HasOne("InventoryManagement.API.Domain.ProductType", "ProductType")
-                        .WithMany("Products")
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ProductTypeId");
+
+                    b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.ProductType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProductTypes");
+                });
+
+            modelBuilder.Entity("Category", b =>
+                {
+                    b.HasOne("InventoryManagement.API.Models.Domain.ProductType", "ProductType")
+                        .WithMany()
                         .HasForeignKey("ProductTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Category");
-
                     b.Navigation("ProductType");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.ProductAttributeDefinition", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.AttributeDefinition", b =>
                 {
-                    b.HasOne("InventoryManagement.API.Domain.ProductType", "ProductType")
+                    b.HasOne("InventoryManagement.API.Models.Domain.ProductType", "ProductType")
                         .WithMany("AttributeDefinitions")
                         .HasForeignKey("ProductTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -169,15 +169,15 @@ namespace InventoryManagement.API.Migrations
                     b.Navigation("ProductType");
                 });
 
-            modelBuilder.Entity("ProductAttributeValue", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.AttributeValue", b =>
                 {
-                    b.HasOne("InventoryManagement.API.Domain.ProductAttributeDefinition", "AttributeDefinition")
-                        .WithMany()
+                    b.HasOne("InventoryManagement.API.Models.Domain.AttributeDefinition", "AttributeDefinition")
+                        .WithMany("AttributeValues")
                         .HasForeignKey("AttributeDefinitionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("InventoryManagement.API.Domain.Product", "Product")
+                    b.HasOne("InventoryManagement.API.Models.Domain.Product", "Product")
                         .WithMany("AttributeValues")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -188,17 +188,41 @@ namespace InventoryManagement.API.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.Category", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.Product", b =>
+                {
+                    b.HasOne("Category", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.API.Models.Domain.ProductType", "ProductType")
+                        .WithMany("Products")
+                        .HasForeignKey("ProductTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("ProductType");
+                });
+
+            modelBuilder.Entity("Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.Product", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.AttributeDefinition", b =>
                 {
                     b.Navigation("AttributeValues");
                 });
 
-            modelBuilder.Entity("InventoryManagement.API.Domain.ProductType", b =>
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.Product", b =>
+                {
+                    b.Navigation("AttributeValues");
+                });
+
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.ProductType", b =>
                 {
                     b.Navigation("AttributeDefinitions");
 

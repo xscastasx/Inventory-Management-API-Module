@@ -1,6 +1,6 @@
 ﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Domain;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Categories;
 using Microsoft.EntityFrameworkCore;
 using System.Runtime.InteropServices;

@@ -1,4 +1,4 @@
-﻿using InventoryManagement.API.Domain;
+﻿using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Data
@@ -13,8 +13,8 @@ namespace InventoryManagement.API.Data
         public DbSet<Product> Products { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<ProductType> ProductTypes { get; set; }
-        public DbSet<ProductAttributeDefinition> ProductAttributeDefinitions { get; set; }
-        public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
+        public DbSet<AttributeDefinition> AttributeDefinitions { get; set; }
+        public DbSet<AttributeValue> AttributeValues { get; set; }
 
 
 

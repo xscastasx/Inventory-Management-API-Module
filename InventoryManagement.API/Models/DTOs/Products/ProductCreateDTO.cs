@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using InventoryManagement.API.Models.DTOs.Attributes;
+using System.ComponentModel.DataAnnotations;
 
 namespace InventoryManagement.API.Models
 {

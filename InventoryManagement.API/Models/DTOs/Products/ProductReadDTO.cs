@@ -1,4 +1,6 @@
-﻿namespace InventoryManagement.API.Models
+﻿using InventoryManagement.API.Models.DTOs.Attributes;
+
+namespace InventoryManagement.API.Models
 {
     public class ProductReadDTO //DTO for Reading a Product
     {

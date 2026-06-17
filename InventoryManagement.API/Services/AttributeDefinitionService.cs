@@ -1,66 +1,111 @@
 ﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Domain;
 using InventoryManagement.API.Helpers;
-using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.DTOs.ProductType;
+using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
 
-namespace InventoryManagement.API.Services
+public class AttributeDefinitionService
 {
-    public class AttributeDefinitionService
+    private readonly AppDbContext _db;
+    private readonly ServiceHelpers _helpers;
+
+    public AttributeDefinitionService(AppDbContext db, ServiceHelpers helpers)
     {
-        private readonly AppDbContext _db;
-        private readonly ServiceHelpers _helpers;
+        _db = db;
+        _helpers = helpers;
+    }
 
-        public AttributeDefinitionService(AppDbContext db, ServiceHelpers helpers)
+    // CREATE
+    public async Task<AttributeDefinition?> CreateAsync(AttributeDefinitionCreateDTO dto)
+    {
+        if (!await _helpers.ProductTypeExistsAsync(dto.ProductTypeId))
+            return null;
+
+        if (await AttributeNameExistsAsync(dto.ProductTypeId, dto.Name))
+            return null;
+
+        var internalType = MapToInternalType(dto.DataType);
+
+        var def = new AttributeDefinition
         {
-            _db = db;
-            _helpers = helpers;
-        }
+            Name = dto.Name,
+            DataType = internalType,
+            IsRequired = dto.IsRequired,
+            ProductTypeId = dto.ProductTypeId,
+            CreatedAt = DateTime.UtcNow
+        };
 
-        public async Task<ProductAttributeDefinition?> CreateAsync(AttributeDefinitionCreateDTO dto) //DTO to Entity
+        _db.AttributeDefinitions.Add(def);
+        await _db.SaveChangesAsync();
+
+        return def;
+    }
+
+    // READ BY ID
+    public async Task<AttributeDefinition?> GetByIdAsync(int id)
+    {
+        return await _db.AttributeDefinitions
+            .FirstOrDefaultAsync(d => d.Id == id);
+    }
+
+    // LIST ALL FOR A PRODUCT TYPE
+    public async Task<List<AttributeDefinition>> GetByProductTypeAsync(int productTypeId)
+    {
+        return await _db.AttributeDefinitions
+            .Where(d => d.ProductTypeId == productTypeId)
+            .ToListAsync();
+    }
+
+    // UPDATE
+    public async Task<AttributeDefinition?> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto)
+    {
+        var def = await _db.AttributeDefinitions.FindAsync(id);
+
+        if (def == null)
+            return null;
+
+        if (dto.Name != null)
+            def.Name = dto.Name;
+
+        if (dto.DataType != null)
+            def.DataType = MapToInternalType(dto.DataType);
+
+        def.IsRequired = dto.IsRequired ?? def.IsRequired;
+
+        await _db.SaveChangesAsync();
+
+        return def;
+    }
+
+    // DELETE
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var def = await _db.AttributeDefinitions.FindAsync(id);
+
+        if (def == null)
+            return false;
+
+        _db.AttributeDefinitions.Remove(def);
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    private async Task<bool> AttributeNameExistsAsync(int productTypeId, string name)
+    {
+        return await _db.AttributeDefinitions.AnyAsync(d => d.ProductTypeId == productTypeId && d.Name == name);
+    }
+
+    private string MapToInternalType(string userType)
+    {
+        return userType.ToLower() switch
         {
-            if (!await _helpers.ProductTypeExistsAsync(dto.ProductTypeId))
-                return null; //Here
-
-            if (await AttributeNameExistsAsync(dto.ProductTypeId, dto.Name))
-                return null; //Here
-
-            var internalType = MapToInternalType(dto.DataType);
-
-            var def = new ProductAttributeDefinition
-            {
-                Name = dto.Name,
-                DataType = internalType,
-                IsRequired = dto.IsRequired,
-                ProductTypeId = dto.ProductTypeId
-            };
-
-            _db.ProductAttributeDefinitions.Add(def);
-            await _db.SaveChangesAsync();
-
-            return def;
-        }
-
-        private string MapToInternalType(string userType)
-        {
-            return userType.ToLower() switch
-            {
-                "text" => "string",
-                "number" => "number",
-                "yesno" => "boolean",
-                "date" => "date",
-                "decimal" => "decimal",
-                _ => throw new Exception("Invalid attribute type")
-            };
-        }
-
-        private async Task<bool> AttributeNameExistsAsync(int id, string name)
-        {
-            return await _db.ProductAttributeDefinitions.AnyAsync(d => d.ProductTypeId == id && d.Name == name);
-        }
-
-        //We probably need to add Read, Update and Delete
-
+            "text" => "string",
+            "number" => "number",
+            "yesno" => "boolean",
+            "date" => "date",
+            "decimal" => "decimal",
+            _ => throw new Exception("Invalid attribute type")
+        };
     }
 }

@@ -1,8 +1,8 @@
-﻿using InventoryManagement.API.Domain;
-using InventoryManagement.API.Data;
+﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Models.Domain;
 
 namespace InventoryManagement.API.Services
 {
@@ -17,16 +17,30 @@ namespace InventoryManagement.API.Services
             _helpers = helpers;
         }
 
-        public async Task<Product?> CreateProductAsync(ProductCreateDTO dto) //DTO to Entity
+        public async Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto)
         {
             if (await ProductNameExistsAsync(dto.Name))
             {
-                return null; //Here
+                return new ProductCreationResult
+                {
+                    Product = null,
+                    Validation = new ValidationResult
+                    {
+                        IsValid = false,
+                        Errors = new List<string> { "A product with this name already exists." }
+                    }
+                };
             }
 
-            if (!await _helpers.CategoryExistsAsync(dto.CategoryId))
+            var validation = await _helpers.ValidateProductForCreationAsync(dto);
+
+            if (!validation.IsValid)
             {
-                return null; //Here
+                return new ProductCreationResult
+                {
+                    Product = null,
+                    Validation = validation
+                };
             }
 
             var product = new Product
@@ -34,14 +48,20 @@ namespace InventoryManagement.API.Services
                 Name = dto.Name,
                 Price = dto.Price,
                 Stock = dto.Stock,
-                CategoryId = dto.CategoryId
+                CategoryId = dto.CategoryId,
+                ProductTypeId = dto.ProductTypeId
             };
 
             _db.Products.Add(product);
             await _db.SaveChangesAsync();
 
-            return product;
+            return new ProductCreationResult
+            {
+                Product = product,
+                Validation = new ValidationResult { IsValid = true }
+            };
         }
+
 
         public async Task<List<Product>> GetAllProductsAsync()
         {
@@ -299,7 +319,7 @@ namespace InventoryManagement.API.Services
 
             if (existing is null)
             {
-                existing = new ProductAttributeValue
+                existing = new AttributeValue
                 {
                     AttributeDefinitionId = definitionId,
                     Value = value,

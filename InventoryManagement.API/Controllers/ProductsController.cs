@@ -1,4 +1,5 @@
-﻿using InventoryManagement.API.Domain;
+﻿using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -68,19 +69,26 @@ namespace InventoryManagement.API.Controllers
         /// Add product to inventory
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(ProductCreateDTO dto) //DTO to Entity
+        public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<ProductReadDTO>.Fail("Invalid product data.")); //Raw String
+                return BadRequest(ApiResponse<ProductReadDTO>.Fail("Invalid product data."));
 
-            var product = await _service.CreateProductAsync(dto);
+            var result = await _service.CreateProductAsync(dto);
 
-            if (product is null)
-                return Conflict(ApiResponse<ProductReadDTO>.Fail("A product with this name already exists.")); //Raw String
+            // 1. Validation failed (Category missing, ProductType missing, no definitions, etc.)
+            if (!result.Validation.IsValid)
+                return BadRequest(ApiResponse<ProductReadDTO>.Fail(result.Validation.Errors));
 
-            var dtoRead = ProductMapper.ToReadDTO(product); //Entity to DTO
+            // 2. Business rule failed (duplicate name, etc.)
+            if (result.Product is null)
+                return Conflict(ApiResponse<ProductReadDTO>.Fail("A product with this name already exists."));
+
+            // 3. Success
+            var dtoRead = ProductMapper.ToReadDTO(result.Product);
             return Ok(ApiResponse<ProductReadDTO>.Ok(dtoRead));
         }
+
 
         /// <summary>
         /// Updates product in inventory

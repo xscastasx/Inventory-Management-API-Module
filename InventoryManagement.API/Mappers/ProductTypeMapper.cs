@@ -1,0 +1,27 @@
+﻿using InventoryManagement.API.Models.DTOs.ProductType;
+using InventoryManagement.API.Models.DTOs.Attributes;
+using InventoryManagement.API.Models.Domain;
+
+namespace InventoryManagement.API.Mappers
+{
+    public static class ProductTypeMapper
+    {
+        public static ProductTypeReadDTO ToReadDTO(ProductType type)
+        {
+            return new ProductTypeReadDTO
+            {
+                Id = type.Id,
+                Name = type.Name,
+                Attributes = type.AttributeDefinitions
+                    .Select(a => new AttributeDefinitionReadDTO
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        DataType = a.DataType,
+                        IsRequired = a.IsRequired
+                    })
+                    .ToList()
+            };
+        }
+    }
+}
