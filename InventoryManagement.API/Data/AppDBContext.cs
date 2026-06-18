@@ -1,4 +1,5 @@
-﻿using InventoryManagement.API.Models.Domain;
+﻿using InventoryManagement.API.Configuration;
+using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Data
@@ -15,6 +16,11 @@ namespace InventoryManagement.API.Data
         public DbSet<ProductType> ProductTypes { get; set; }
         public DbSet<AttributeDefinition> AttributeDefinitions { get; set; }
         public DbSet<AttributeValue> AttributeValues { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyConfiguration(new AttributeDefinitionConfiguration());
+        }
+
 
 
 

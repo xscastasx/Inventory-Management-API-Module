@@ -1,14 +1,14 @@
-﻿using InventoryManagement.API.Models.DTOs.Attributes;
-using InventoryManagement.API.Models.Domain;
+﻿using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Mappers
 {
     /// <summary>
-    /// Maps AttributeDefinition domain models to DTOs and vice versa.
+    /// Maps AttributeDefinition domain models to read DTOs.
     /// </summary>
     public static class AttributeDefinitionMapper
     {
-        public static AttributeDefinitionReadDTO ToDto(AttributeDefinition model)
+        public static AttributeDefinitionReadDTO ToReadDTO(AttributeDefinition model)
         {
             if (model == null)
                 return null;
@@ -17,35 +17,17 @@ namespace InventoryManagement.API.Mappers
             {
                 Id = model.Id,
                 Name = model.Name,
-                DataType = model.DataType,
+                DataType = model.DataType.ToString(), // enum → string
                 IsRequired = model.IsRequired,
-                CreatedAt = model.CreatedAt
+                
             };
         }
 
-        public static AttributeDefinition ToModel(AttributeDefinitionReadDTO dto)
+        public static List<AttributeDefinitionReadDTO> ToReadDTOList(IEnumerable<AttributeDefinition> models)
         {
-            if (dto == null)
-                return null;
-
-            return new AttributeDefinition
-            {
-                Id = dto.Id,
-                Name = dto.Name,
-                DataType = dto.DataType,
-                IsRequired = dto.IsRequired,
-                CreatedAt = dto.CreatedAt
-            };
-        }
-
-        public static IEnumerable<AttributeDefinitionReadDTO> ToDtoList(IEnumerable<AttributeDefinition> models)
-        {
-            return models?.Select(ToDto).ToList();
-        }
-
-        public static IEnumerable<AttributeDefinition> ToModelList(IEnumerable<AttributeDefinitionReadDTO> dtos)
-        {
-            return dtos?.Select(ToModel).ToList();
+            return models?
+                .Select(ToReadDTO)
+                .ToList();
         }
     }
 }

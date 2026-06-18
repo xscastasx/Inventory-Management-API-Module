@@ -1,6 +1,7 @@
 using FluentValidation;
 using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Middleware;
 using InventoryManagement.API.Services;
 using InventoryManagement.API.Validators;
@@ -34,11 +35,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 
 builder.Services.AddScoped<ServiceHelpers>();
-builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<CategoryService>();
-builder.Services.AddScoped<ProductTypeService>();
-builder.Services.AddScoped<AttributeDefinitionService>();
-builder.Services.AddScoped<AttributeValueService>();
+builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
+builder.Services.AddScoped<IAttributeDefinitionService, AttributeDefinitionService>();
+builder.Services.AddScoped<IAttributeValueService, AttributeValueService>();
 
 
 var app = builder.Build();

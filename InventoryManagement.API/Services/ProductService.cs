@@ -1,48 +1,38 @@
 ﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Models;
-using Microsoft.EntityFrameworkCore;
+using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
-    public class ProductService
+    public class ProductService : IProductService
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
+        private readonly IAttributeValueService _service;
 
-        public ProductService(AppDbContext db, ServiceHelpers helpers)
+        public ProductService(AppDbContext db, ServiceHelpers helpers, IAttributeValueService attributeValueService)
         {
             _db = db;
             _helpers = helpers;
+            _service = attributeValueService;
         }
 
-        public async Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto)
+        public async Task<Product> CreateProductAsync(ProductCreateDTO dto)
         {
+            // 1. Business rule: product name must be unique
             if (await ProductNameExistsAsync(dto.Name))
-            {
-                return new ProductCreationResult
-                {
-                    Product = null,
-                    Validation = new ValidationResult
-                    {
-                        IsValid = false,
-                        Errors = new List<string> { "A product with this name already exists." }
-                    }
-                };
-            }
+                throw new ConflictException("A product with this name already exists.");
 
-            var validation = await _helpers.ValidateProductForCreationAsync(dto);
+            // 2. Validate DTO (throws BadRequestException if invalid)
+            await _helpers.ValidateProductForCreationAsync(dto);
 
-            if (!validation.IsValid)
-            {
-                return new ProductCreationResult
-                {
-                    Product = null,
-                    Validation = validation
-                };
-            }
+            using var transaction = await _db.Database.BeginTransactionAsync();
 
+            // 3. Create product entity
             var product = new Product
             {
                 Name = dto.Name,
@@ -53,13 +43,17 @@ namespace InventoryManagement.API.Services
             };
 
             _db.Products.Add(product);
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(); // Product gets its Id here
 
-            return new ProductCreationResult
-            {
-                Product = product,
-                Validation = new ValidationResult { IsValid = true }
-            };
+            // 4. Create attribute values
+            var attributeValues = await _service.CreateAttributeValuesAsync(product, dto.Attributes);
+
+            product.AttributeValues = attributeValues;
+
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return product;
         }
 
 
@@ -249,8 +243,9 @@ namespace InventoryManagement.API.Services
             return true;
         }
 
-        private bool TryParseTypedValue(string dataType, string value,
+        private bool TryParseTypedValue(AttributeDataType dataType, string value,
     out decimal? number, out bool? boolean, out DateTime? date)
+
         {
             number = null;
             boolean = null;
@@ -258,37 +253,41 @@ namespace InventoryManagement.API.Services
 
             switch (dataType)
             {
-                case "number":
-                case "decimal":
+                case AttributeDataType.Number:
+                case AttributeDataType.Decimal:
                     if (decimal.TryParse(value, out var n))
                     {
                         number = n;
                         return true;
                     }
-                    return false; //Here False
+                    return false;
 
-                case "boolean":
+                case AttributeDataType.Boolean:
                     if (bool.TryParse(value, out var b))
                     {
                         boolean = b;
                         return true;
                     }
-                    return false; //Here False
+                    return false;
 
-                case "date":
+                case AttributeDataType.Date:
                     if (DateTime.TryParse(value, out var d))
                     {
                         date = d;
                         return true;
                     }
-                    return false; //Here False
+                    return false;
 
-                case "string":
+                case AttributeDataType.Text:
                     return true;
 
+                case AttributeDataType.Dropdown:
+                    return true; // you'll validate options elsewhere
+
                 default:
-                    return false; //Here False, default for Switch
+                    return false;
             }
+
         }
         public async Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value)
         {
@@ -311,8 +310,8 @@ namespace InventoryManagement.API.Services
                 return false; //Here False
 
             if (!TryParseTypedValue(definition.DataType, value,
-                out var number, out var boolean, out var date))
-                return false; //Here False
+    out var number, out var boolean, out var date))
+                return false;
 
             var existing = product.AttributeValues
                 .FirstOrDefault(v => v.AttributeDefinitionId == definitionId);

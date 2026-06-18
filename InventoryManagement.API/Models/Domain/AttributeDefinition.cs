@@ -2,19 +2,18 @@
 {
     public class AttributeDefinition
     {
-        public int Id { get; set; } //Primary Key
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public AttributeDataType DataType { get; set; }
+        public bool IsRequired { get; set; }
 
-        public int ProductTypeId { get; set; } //Foreing Key
+        public List<string>? Options { get; set; }
+        public decimal? MinValue { get; set; }
+        public decimal? MaxValue { get; set; }
+        public string? Unit { get; set; }
+
+        public int ProductTypeId { get; set; }
         public ProductType ProductType { get; set; }
-
-        public string Name { get; set; } //Required 
-
-        public string DataType { get; set; } //Required
-
-        public bool IsRequired { get; set; } //Required
-        public DateTime CreatedAt { get; set; }
-
-        public List<AttributeValue> AttributeValues { get; set; } = new();
-
     }
+
 }

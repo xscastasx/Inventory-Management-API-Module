@@ -1,4 +1,5 @@
-﻿using InventoryManagement.API.Models;
+﻿using InventoryManagement.API.Exceptions;
+using InventoryManagement.API.Models;
 using System.Net;
 using System.Text.Json;
 
@@ -15,24 +16,41 @@ namespace InventoryManagement.API.Middleware
             _logger = logger;
         }
 
-        public async Task InvokeAsync(HttpContext context) //Method for handling exceptions
+        public async Task InvokeAsync(HttpContext context)
         {
             try
             {
                 await _next(context);
             }
+            catch (BadRequestException ex)
+            {
+                await HandleExceptionAsync(context, HttpStatusCode.BadRequest, ex.Message);
+            }
+            catch (NotFoundException ex)
+            {
+                await HandleExceptionAsync(context, HttpStatusCode.NotFound, ex.Message);
+            }
+            catch (ConflictException ex)
+            {
+                await HandleExceptionAsync(context, HttpStatusCode.Conflict, ex.Message);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception occurred");
-
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                context.Response.ContentType = "application/json";
-
-                var errorResponse = ApiResponse<string>.Fail("An unexpected error occurred.");
-                var json = JsonSerializer.Serialize(errorResponse);
-                await context.Response.WriteAsync(json);
-
+                await HandleExceptionAsync(context, HttpStatusCode.InternalServerError, "An unexpected error occurred.");
             }
         }
+
+        private async Task HandleExceptionAsync(HttpContext context, HttpStatusCode statusCode, string message)
+        {
+            context.Response.StatusCode = (int)statusCode;
+            context.Response.ContentType = "application/json";
+
+            var response = ApiResponse<string>.Fail(message);
+            var json = JsonSerializer.Serialize(response);
+
+            await context.Response.WriteAsync(json);
+        }
+
     }
 }

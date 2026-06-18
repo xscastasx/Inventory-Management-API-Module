@@ -8,6 +8,5 @@ namespace InventoryManagement.API.Models.DTOs.Attributes
         public string Name { get; set; } = string.Empty;
         public string DataType { get; set; }
         public bool IsRequired { get; set; }
-        public DateTime CreatedAt { get; set; }
     }
 }

@@ -1,6 +1,7 @@
-﻿using InventoryManagement.API.Mappers;
+﻿using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.DTOs.Attributes;
-using InventoryManagement.API.Services;
+using InventoryManagement.API.Mappers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
@@ -9,56 +10,64 @@ namespace InventoryManagement.API.Controllers
     [Route("api/[controller]")]
     public class AttributeDefinitionController : ControllerBase
     {
-        private readonly AttributeDefinitionService _service;
+        private readonly IAttributeDefinitionService _service;
 
-        public AttributeDefinitionController(AttributeDefinitionService service)
+        public AttributeDefinitionController(IAttributeDefinitionService service)
         {
             _service = service;
         }
 
         // CREATE
         [HttpPost]
-        public async Task<IActionResult> Create(AttributeDefinitionCreateDTO dto)
+        public async Task<IActionResult> Create([FromBody] AttributeDefinitionCreateDTO dto)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ApiResponse<object>.Fail("Invalid attribute definition data."));
+
             var result = await _service.CreateAsync(dto);
 
-            if (result == null)
-                return BadRequest("Invalid ProductTypeId or attribute name already exists.");
+            if (result is null)
+                return BadRequest(ApiResponse<object>.Fail("Invalid ProductType or duplicate attribute name."));
 
-            return Ok(AttributeDefinitionMapper.ToDto(result));
+            var dtoRead = AttributeDefinitionMapper.ToReadDTO(result);
+            return Ok(ApiResponse<object>.Ok(dtoRead));
         }
 
         // GET BY ID
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var result = await _service.GetByIdAsync(id);
+            var def = await _service.GetByIdAsync(id);
 
-            if (result == null)
-                return NotFound();
+            if (def is null)
+                return NotFound(ApiResponse<object>.Fail("Attribute definition not found."));
 
-            return Ok(AttributeDefinitionMapper.ToDto(result));
+            var dto = AttributeDefinitionMapper.ToReadDTO(def);
+            return Ok(ApiResponse<object>.Ok(dto));
         }
 
-        // LIST BY PRODUCT TYPE
+        // GET ALL FOR PRODUCT TYPE
         [HttpGet("product-type/{productTypeId:int}")]
         public async Task<IActionResult> GetByProductType(int productTypeId)
         {
-            var list = await _service.GetByProductTypeAsync(productTypeId);
+            var defs = await _service.GetByProductTypeAsync(productTypeId);
 
-            return Ok(AttributeDefinitionMapper.ToDtoList(list));
+            var dtoList = AttributeDefinitionMapper.ToReadDTOList(defs);
+
+            return Ok(ApiResponse<object>.Ok(dtoList));
         }
 
         // UPDATE
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(int id, AttributeDefinitionUpdateDTO dto)
+        public async Task<IActionResult> Update(int id, [FromBody] AttributeDefinitionUpdateDTO dto)
         {
-            var result = await _service.UpdateAsync(id, dto);
+            var updated = await _service.UpdateAsync(id, dto);
 
-            if (result == null)
-                return NotFound();
+            if (updated is null)
+                return BadRequest(ApiResponse<object>.Fail("Invalid update. Attribute may not exist or name already taken."));
 
-            return Ok(AttributeDefinitionMapper.ToDto(result));
+            var dtoRead = AttributeDefinitionMapper.ToReadDTO(updated);
+            return Ok(ApiResponse<object>.Ok(dtoRead));
         }
 
         // DELETE
@@ -68,9 +77,9 @@ namespace InventoryManagement.API.Controllers
             var success = await _service.DeleteAsync(id);
 
             if (!success)
-                return NotFound();
+                return BadRequest(ApiResponse<string>.Fail("Cannot delete attribute definition. It may not exist or is in use."));
 
-            return NoContent();
+            return Ok(ApiResponse<string>.Ok("Attribute definition deleted successfully."));
         }
     }
 }

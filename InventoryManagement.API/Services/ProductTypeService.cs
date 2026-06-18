@@ -1,13 +1,14 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Models;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.ProductType;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
-    public class ProductTypeService
+    public class ProductTypeService : IProductTypeService
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
@@ -42,7 +43,7 @@ namespace InventoryManagement.API.Services
             return await _db.ProductTypes.Include(t => t.AttributeDefinitions).ToListAsync();
         }
 
-        public async Task<ProductType> GetProductTypeById(int id)
+        public async Task<ProductType> GetProductTypeByIdAsync(int id)
         {
             return await _db.ProductTypes.Include(t => t.AttributeDefinitions).FirstOrDefaultAsync(t => t.Id == id);
         }

@@ -1,10 +1,11 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
 
-public class AttributeDefinitionService
+public class AttributeDefinitionService : IAttributeDefinitionService
 {
     private readonly AppDbContext _db;
     private readonly ServiceHelpers _helpers;
@@ -24,15 +25,14 @@ public class AttributeDefinitionService
         if (await AttributeNameExistsAsync(dto.ProductTypeId, dto.Name))
             return null;
 
-        var internalType = MapToInternalType(dto.DataType);
+        var dataType = MapToEnum(dto.DataType);
 
-        var def = new AttributeDefinition
+        var def = new AttributeDefinition //This should go into a mapper
         {
             Name = dto.Name,
-            DataType = internalType,
+            DataType = dataType,
             IsRequired = dto.IsRequired,
             ProductTypeId = dto.ProductTypeId,
-            CreatedAt = DateTime.UtcNow
         };
 
         _db.AttributeDefinitions.Add(def);
@@ -68,7 +68,7 @@ public class AttributeDefinitionService
             def.Name = dto.Name;
 
         if (dto.DataType != null)
-            def.DataType = MapToInternalType(dto.DataType);
+            def.DataType = MapToEnum(dto.DataType);
 
         def.IsRequired = dto.IsRequired ?? def.IsRequired;
 
@@ -96,16 +96,18 @@ public class AttributeDefinitionService
         return await _db.AttributeDefinitions.AnyAsync(d => d.ProductTypeId == productTypeId && d.Name == name);
     }
 
-    private string MapToInternalType(string userType)
+    private AttributeDataType MapToEnum(string type)
     {
-        return userType.ToLower() switch
+        return type.Trim().ToLower() switch
         {
-            "text" => "string",
-            "number" => "number",
-            "yesno" => "boolean",
-            "date" => "date",
-            "decimal" => "decimal",
-            _ => throw new Exception("Invalid attribute type")
+            "text" => AttributeDataType.Text,
+            "number" => AttributeDataType.Number,
+            "decimal" => AttributeDataType.Decimal,
+            "yesno" => AttributeDataType.Boolean,
+            "boolean" => AttributeDataType.Boolean,
+            "date" => AttributeDataType.Date,
+            "dropdown" => AttributeDataType.Dropdown,
+            _ => throw new ArgumentException($"Invalid attribute data type: {type}")
         };
     }
 }
