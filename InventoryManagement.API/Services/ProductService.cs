@@ -2,6 +2,7 @@
 using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -21,31 +22,29 @@ namespace InventoryManagement.API.Services
             _service = attributeValueService;
         }
 
-        public async Task<Product> CreateProductAsync(ProductCreateDTO dto)
+        public async Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto)
         {
-            // 1. Business rule: product name must be unique
             if (await ProductNameExistsAsync(dto.Name))
                 throw new ConflictException("A product with this name already exists.");
 
-            // 2. Validate DTO (throws BadRequestException if invalid)
-            await _helpers.ValidateProductForCreationAsync(dto);
+            var validation = await _helpers.ValidateProductForCreationAsync(dto);
+
+            if (!validation.IsValid)
+            {
+                return new ProductCreationResult
+                {
+                    Product = null,
+                    Validation = validation
+                };
+            }
 
             using var transaction = await _db.Database.BeginTransactionAsync();
 
-            // 3. Create product entity
-            var product = new Product
-            {
-                Name = dto.Name,
-                Price = dto.Price,
-                Stock = dto.Stock,
-                CategoryId = dto.CategoryId,
-                ProductTypeId = dto.ProductTypeId
-            };
+            var product = ProductMapper.ToEntity(dto);
 
             _db.Products.Add(product);
-            await _db.SaveChangesAsync(); // Product gets its Id here
+            await _db.SaveChangesAsync();
 
-            // 4. Create attribute values
             var attributeValues = await _service.CreateAttributeValuesAsync(product, dto.Attributes);
 
             product.AttributeValues = attributeValues;
@@ -53,7 +52,11 @@ namespace InventoryManagement.API.Services
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return product;
+            return new ProductCreationResult
+            {
+                Product = product,
+                Validation = validation
+            };
         }
 
 

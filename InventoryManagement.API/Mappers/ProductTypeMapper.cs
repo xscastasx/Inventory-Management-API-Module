@@ -17,7 +17,7 @@ namespace InventoryManagement.API.Mappers
                     {
                         Id = a.Id,
                         Name = a.Name,
-                        DataType = a.DataType,
+                        DataType = a.DataType.ToString(),
                         IsRequired = a.IsRequired
                     })
                     .ToList()

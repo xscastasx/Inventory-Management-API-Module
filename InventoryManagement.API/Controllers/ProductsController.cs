@@ -29,18 +29,13 @@ namespace InventoryManagement.API.Controllers
 
             var result = await _service.CreateProductAsync(dto);
 
-            // 1. Validation failed (Category missing, ProductType missing, no definitions, etc.)
             if (!result.Validation.IsValid)
                 return BadRequest(ApiResponse<ProductReadDTO>.Fail(result.Validation.Errors));
 
-            // 2. Business rule failed (duplicate name, etc.)
-            if (result.Product is null)
-                return Conflict(ApiResponse<ProductReadDTO>.Fail("A product with this name already exists."));
-
-            // 3. Success
             var dtoRead = ProductMapper.ToReadDTO(result.Product);
             return Ok(ApiResponse<ProductReadDTO>.Ok(dtoRead));
         }
+
 
         /// <summary>
         /// Gets all products with filters, sorting and pagination

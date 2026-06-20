@@ -1,4 +1,5 @@
-﻿using InventoryManagement.API.Models;
+﻿using InventoryManagement.API.Exceptions;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 
@@ -31,50 +32,19 @@ namespace InventoryManagement.API.Mappers
                 }).ToList()
             };
         }
-        public static Product ToEntity(ProductCreateDTO model, List<AttributeDefinition> definitions)
+        public static Product ToEntity(ProductCreateDTO dto)
         {
             return new Product
             {
-                Name = model.Name,
-                Price = model.Price,
-                Stock = model.Stock,
-                CategoryId = model.CategoryId,
-                ProductTypeId = model.ProductTypeId,
+                Name = dto.Name,
+                Price = dto.Price,
+                Stock = dto.Stock,
+                CategoryId = dto.CategoryId,
+                ProductTypeId = dto.ProductTypeId,
 
-                AttributeValues = model.Attributes.Select(dto =>
-                {
-                    var def = definitions.First(d => d.Id == dto.AttributeDefinitionId);
-
-                    var av = new AttributeValue
-                    {
-                        AttributeDefinitionId = dto.AttributeDefinitionId
-                    };
-
-                    switch (def.DataType)
-                    {
-                        case AttributeDataType.Text:
-                        case AttributeDataType.Dropdown:
-                            av.Value = dto.Value;
-                            break;
-
-                        case AttributeDataType.Number:
-                        case AttributeDataType.Decimal:
-                            av.ValueNumber = decimal.Parse(dto.Value);
-                            break;
-
-                        case AttributeDataType.Boolean:
-                            av.ValueBoolean = bool.Parse(dto.Value);
-                            break;
-
-                        case AttributeDataType.Date:
-                            av.ValueDate = DateTime.Parse(dto.Value);
-                            break;
-                    }
-
-                    return av;
-                }).ToList()
+                // AttributeValues are NOT created here
+                AttributeValues = new List<AttributeValue>()
             };
         }
-
     }
 }

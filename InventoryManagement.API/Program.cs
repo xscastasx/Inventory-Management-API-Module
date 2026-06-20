@@ -22,6 +22,7 @@ builder.Services.AddSwaggerGen(options =>
 // Register ALL validators in the assembly
 builder.Services.AddValidatorsFromAssemblyContaining<ProductCreateDTOValidator>();
 
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", p =>
@@ -31,8 +32,7 @@ builder.Services.AddCors(options =>
 
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();

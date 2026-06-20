@@ -35,23 +35,22 @@ namespace InventoryManagement.API.Helpers
         {
             var result = new ValidationResult();
 
-            var categoryTask = CategoryExistsAsync(dto.CategoryId);
-            var typeTask = ProductTypeExistsAsync(dto.ProductTypeId);
-            var defsTask = ProductTypeHasDefinitionsAsync(dto.ProductTypeId);
+            var categoryExists = await CategoryExistsAsync(dto.CategoryId);
+            var typeExists = await ProductTypeExistsAsync(dto.ProductTypeId);
+            var defsExist = await ProductTypeHasDefinitionsAsync(dto.ProductTypeId);
 
-            await Task.WhenAll(categoryTask, typeTask, defsTask);
-
-            if (!categoryTask.Result)
+            if (!categoryExists)
                 result.Errors.Add("Category does not exist.");
 
-            if (!typeTask.Result)
+            if (!typeExists)
                 result.Errors.Add("ProductType does not exist.");
 
-            if (!defsTask.Result)
+            if (!defsExist)
                 result.Errors.Add("ProductType has no AttributeDefinitions.");
 
             result.IsValid = result.Errors.Count == 0;
             return result;
+
         }
     }
 }

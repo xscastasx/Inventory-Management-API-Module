@@ -5,7 +5,7 @@ namespace InventoryManagement.API.Interfaces
 {
     public interface IProductService
     {
-        Task<Product> CreateProductAsync(ProductCreateDTO dto);
+        Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto);
         Task<List<Product>> GetAllProductsAsync();
         Task<Product?> GetProductByIdAsync(int id);
         Task<PagedResponse<Product>> GetProductsAsync(ProductQueryDTO dto);

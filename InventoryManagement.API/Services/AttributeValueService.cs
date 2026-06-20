@@ -124,21 +124,21 @@ namespace InventoryManagement.API.Services
                 case AttributeDataType.Decimal:
                     if (!decimal.TryParse(dto.Value, out var number))
                         throw new BadRequestException(
-                            $"Attribute '{def.Name}' requires a numeric/decimal value.");
+                            $"Attribute '{def.Name}' requires a numeric/decimal value. Received '{dto.Value}'.");
                     value.ValueNumber = number;
                     break;
 
                 case AttributeDataType.Boolean:
                     if (!bool.TryParse(dto.Value, out var boolean))
                         throw new BadRequestException(
-                            $"Attribute '{def.Name}' requires a boolean value (true/false).");
+                            $"Attribute '{def.Name}' requires a boolean value (true/false). Received '{dto.Value}'.");
                     value.ValueBoolean = boolean;
                     break;
 
                 case AttributeDataType.Date:
                     if (!DateTime.TryParse(dto.Value, out var date))
                         throw new BadRequestException(
-                            $"Attribute '{def.Name}' requires a valid date.");
+                            $"Attribute '{def.Name}' requires a valid date. Received '{dto.Value}'.");
                     value.ValueDate = date;
                     break;
 
@@ -146,5 +146,6 @@ namespace InventoryManagement.API.Services
                     throw new NotSupportedException($"Unsupported data type: {def.DataType}");
             }
         }
+
     }
 }
