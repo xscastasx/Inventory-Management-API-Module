@@ -30,17 +30,21 @@ namespace InventoryManagement.API.Helpers
                 .Where(pt => pt.Id == id)
                 .AnyAsync(pt => pt.AttributeDefinitions.Any());
         }
+        public async Task<bool> ProductNameExistsAsync(string name)
+        {
+            return await _db.Products.AnyAsync(p => p.Name == name);
+        }
 
         public async Task<ValidationResult> ValidateProductForCreationAsync(ProductCreateDTO dto)
         {
             var result = new ValidationResult();
 
-            var categoryExists = await CategoryExistsAsync(dto.CategoryId);
+            var nameExists = await ProductNameExistsAsync(dto.Name);
             var typeExists = await ProductTypeExistsAsync(dto.ProductTypeId);
             var defsExist = await ProductTypeHasDefinitionsAsync(dto.ProductTypeId);
 
-            if (!categoryExists)
-                result.Errors.Add("Category does not exist.");
+            if (nameExists)
+                result.Errors.Add("A product with that name already exists.");
 
             if (!typeExists)
                 result.Errors.Add("ProductType does not exist.");

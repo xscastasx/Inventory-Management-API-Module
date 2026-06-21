@@ -13,10 +13,8 @@ namespace InventoryManagement.API.Mappers
             {
                 Id = p.Id,
                 Name = p.Name,
-                Price = p.Price,
-                Stock = p.Stock,
 
-                CategoryName = p.Category?.Name ?? "",
+                CategoryName = p.ProductType.Category?.Name ?? "",
                 ProductTypeName = p.ProductType?.Name ?? "",
 
                 Attributes = p.AttributeValues.Select(av => new AttributeReadDTO
@@ -30,20 +28,6 @@ namespace InventoryManagement.API.Mappers
                     ValueBoolean = av.ValueBoolean,
                     ValueDate = av.ValueDate
                 }).ToList()
-            };
-        }
-        public static Product ToEntity(ProductCreateDTO dto)
-        {
-            return new Product
-            {
-                Name = dto.Name,
-                Price = dto.Price,
-                Stock = dto.Stock,
-                CategoryId = dto.CategoryId,
-                ProductTypeId = dto.ProductTypeId,
-
-                // AttributeValues are NOT created here
-                AttributeValues = new List<AttributeValue>()
             };
         }
     }

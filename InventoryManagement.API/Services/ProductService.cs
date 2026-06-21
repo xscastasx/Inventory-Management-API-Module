@@ -1,10 +1,12 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Exceptions;
+using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Rules;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
@@ -13,66 +15,54 @@ namespace InventoryManagement.API.Services
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
-        private readonly IAttributeValueService _service;
+        private readonly IProductFactory _productFactory;
+        private readonly IProductRules _productRules;
 
-        public ProductService(AppDbContext db, ServiceHelpers helpers, IAttributeValueService attributeValueService)
+        public ProductService(AppDbContext db, ServiceHelpers helpers, IProductFactory productFactory, IProductRules productRules)
         {
             _db = db;
             _helpers = helpers;
-            _service = attributeValueService;
+            _productFactory = productFactory;
+            _productRules = productRules;
         }
 
         public async Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto)
         {
-            if (await ProductNameExistsAsync(dto.Name))
-                throw new ConflictException("A product with this name already exists.");
-
             var validation = await _helpers.ValidateProductForCreationAsync(dto);
-
             if (!validation.IsValid)
-            {
-                return new ProductCreationResult
-                {
-                    Product = null,
-                    Validation = validation
-                };
-            }
+                return new ProductCreationResult { Product = null, Validation = validation };
 
-            using var transaction = await _db.Database.BeginTransactionAsync();
-
-            var product = ProductMapper.ToEntity(dto);
+            var product = await _productFactory.CreateAsync(dto);
 
             _db.Products.Add(product);
             await _db.SaveChangesAsync();
 
-            var attributeValues = await _service.CreateAttributeValuesAsync(product, dto.Attributes);
-
-            product.AttributeValues = attributeValues;
-
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return new ProductCreationResult
-            {
-                Product = product,
-                Validation = validation
-            };
+            return new ProductCreationResult { Product = product, Validation = validation };
         }
 
 
-        public async Task<List<Product>> GetAllProductsAsync()
+
+        public async Task<List<Product>> GetAllProductsAsync() //
         {
-            return await _db.Products.Include(p => p.Category).ToListAsync();
+            return await _db.Products
+                .Include(p => p.ProductType)
+                    .ThenInclude(pt => pt.Category)
+                .Include(p => p.AttributeValues)
+                .ToListAsync();
         }
+
 
         public async Task<Product?> GetProductByIdAsync(int id)
         {
-            return await _db.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
+            return await _db.Products.Include(p => p.ProductType).
+                ThenInclude(pt => pt.Category).
+                Include(p => p.AttributeValues).
+                FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<PagedResponse<Product>> GetProductsAsync(ProductQueryDTO dto) //DTO to Entity
         {
-            IQueryable<Product> query = _db.Products.Include(p => p.Category);
+            IQueryable<Product> query = _db.Products.Include(p => p.ProductType);
 
             // Apply pipeline
             query = ApplyFilters(query, dto.Filter);
@@ -106,7 +96,7 @@ namespace InventoryManagement.API.Services
             // Category filter
             if (filter.CategoryId.HasValue)
             {
-                query = query.Where(p => p.CategoryId == filter.CategoryId);
+                query = query.Where(p => p.ProductType.CategoryId == filter.CategoryId);
             }
 
             // Name filter (case-insensitive)
@@ -116,30 +106,6 @@ namespace InventoryManagement.API.Services
                 query = query.Where(p => p.Name.ToLower().Contains(name));
             }
 
-            // MinStock filter
-            if (filter.MinStock.HasValue)
-            {
-                query = query.Where(p => p.Stock >= filter.MinStock.Value);
-            }
-
-            // MaxStock filter
-            if (filter.MaxStock.HasValue)
-            {
-                query = query.Where(p => p.Stock <= filter.MaxStock.Value);
-            }
-
-            // MinPrice filter
-            if (filter.MinPrice.HasValue)
-            {
-                query = query.Where(p => p.Price >= filter.MinPrice.Value);
-            }
-
-            // MaxPrice filter
-            if (filter.MaxPrice.HasValue)
-            {
-                query = query.Where(p => p.Price <= filter.MaxPrice.Value);
-            }
-
             // Global Search filter
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -147,7 +113,7 @@ namespace InventoryManagement.API.Services
 
                 query = query.Where(p =>
                     p.Name.ToLower().Contains(search) ||
-                    p.Category.Name.ToLower().Contains(search)
+                    p.ProductType.Category.Name.ToLower().Contains(search)
                 );
             }
 
@@ -169,22 +135,10 @@ namespace InventoryManagement.API.Services
                         : query.OrderBy(p => p.Name);
                     break;
 
-                case "price":
-                    query = sort.SortDescending
-                        ? query.OrderByDescending(p => p.Price)
-                        : query.OrderBy(p => p.Price);
-                    break;
-
-                case "stock":
-                    query = sort.SortDescending
-                        ? query.OrderByDescending(p => p.Stock)
-                        : query.OrderBy(p => p.Stock);
-                    break;
-
                 case "category":
                     query = sort.SortDescending
-                        ? query.OrderByDescending(p => p.Category.Name)
-                        : query.OrderBy(p => p.Category.Name);
+                        ? query.OrderByDescending(p => p.ProductType.Category.Name)
+                        : query.OrderBy(p => p.ProductType.Category.Name);
                     break;
             }
 
@@ -214,17 +168,11 @@ namespace InventoryManagement.API.Services
 
             if (dto.Name is not null)
             {
-                if (await ProductNameExistsAsync(dto.Name))
-                    return null; //Here
+                if (await _helpers.ProductNameExistsAsync(dto.Name))
+                    throw new ConflictException("A product with that name already exists."); //Here
 
                 product.Name = dto.Name;
             }
-
-            if (dto.Price is not null)
-                product.Price = dto.Price.Value;
-
-            if (dto.Stock is not null)
-                product.Stock = dto.Stock.Value;
 
             await _db.SaveChangesAsync();
 
@@ -237,8 +185,9 @@ namespace InventoryManagement.API.Services
             if (product is null)
                 return false; //Here False
 
-            if (product.Stock > 0) //Correctly stops the user from deleting Products still on stock
-                return false; //Here False
+            if (!await _productRules.CanDelete(product))
+                return false;
+
 
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
@@ -345,12 +294,10 @@ namespace InventoryManagement.API.Services
 
         public async Task<List<Product>> SearchProductsAsync(string query)
         {
-            return await _db.Products.Include(p => p.Category).Where(p => p.Name.Contains(query)).ToListAsync();
-        }
-
-        private async Task<bool> ProductNameExistsAsync(string name)
-        {
-            return await _db.Products.AnyAsync(p => p.Name == name);
+            return await _db.Products.Include(p => p.ProductType)
+                .ThenInclude(pt => pt.Category)
+                .Where(p => p.Name.Contains(query))
+                .ToListAsync();
         }
     }
 }

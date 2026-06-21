@@ -41,17 +41,17 @@ namespace InventoryManagement.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CategoryCreateDTO dto) //DTO to Entity
+        public async Task<IActionResult> Create(CategoryCreateDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return BadRequest(ApiResponse<CategoryReadDTO>.Fail("Category name is required.")); //Raw String
+                return BadRequest(ApiResponse<CategoryReadDTO>.Fail("Category name is required.")); 
 
             var category = await _service.CreateAsync(dto.Name);
 
             if (category is null) 
-                return Conflict(ApiResponse<CategoryReadDTO>.Fail("A category with this name already exists.")); //Raw String
+                return Conflict(ApiResponse<CategoryReadDTO>.Fail("A category with this name already exists.")); 
 
-            var dtoRead = new CategoryReadDTO { Id = category.Id, Name = category.Name }; //This should be mapped
+            var dtoRead = new CategoryReadDTO { Id = category.Id, Name = category.Name };
 
             return Ok(ApiResponse<CategoryReadDTO>.Ok(dtoRead));
         }

@@ -1,8 +1,10 @@
 using FluentValidation;
 using InventoryManagement.API.Data;
+using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Middleware;
+using InventoryManagement.API.Rules;
 using InventoryManagement.API.Services;
 using InventoryManagement.API.Validators;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +36,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<IProductRules, ProductRules>();
+
+builder.Services.AddScoped<IProductFactory, ProductFactory>();
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<CategoryService>();

@@ -61,7 +61,7 @@ namespace InventoryManagement.API.Controllers
         /// Gets product by ID
         /// </summary>
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(int id) //Could be refactored?
         {
             var product = await _service.GetProductByIdAsync(id);
             if (product is null)
@@ -78,7 +78,7 @@ namespace InventoryManagement.API.Controllers
         /// <returns>A product if it exists, otherwise null</returns>
 
         [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] string query)
+        public async Task<IActionResult> Search([FromQuery] string query) //Could be refactored?
         {
             if (string.IsNullOrWhiteSpace(query))
                 return BadRequest(ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty.")); //Raw String

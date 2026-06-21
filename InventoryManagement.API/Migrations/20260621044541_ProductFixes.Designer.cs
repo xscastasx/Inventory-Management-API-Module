@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InventoryManagement.API.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260619235317_Test")]
-    partial class Test
+    [Migration("20260621044541_ProductFixes")]
+    partial class ProductFixes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -129,20 +129,14 @@ namespace InventoryManagement.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CategoryId")
+                    b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Price")
-                        .HasColumnType("numeric");
-
                     b.Property<int>("ProductTypeId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Stock")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -162,11 +156,16 @@ namespace InventoryManagement.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("ProductTypes");
                 });
@@ -203,11 +202,9 @@ namespace InventoryManagement.API.Migrations
 
             modelBuilder.Entity("InventoryManagement.API.Models.Domain.Product", b =>
                 {
-                    b.HasOne("Category", "Category")
+                    b.HasOne("Category", null)
                         .WithMany("Products")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CategoryId");
 
                     b.HasOne("InventoryManagement.API.Models.Domain.ProductType", "ProductType")
                         .WithMany("Products")
@@ -215,13 +212,24 @@ namespace InventoryManagement.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Category");
-
                     b.Navigation("ProductType");
+                });
+
+            modelBuilder.Entity("InventoryManagement.API.Models.Domain.ProductType", b =>
+                {
+                    b.HasOne("Category", "Category")
+                        .WithMany("ProductTypes")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Category", b =>
                 {
+                    b.Navigation("ProductTypes");
+
                     b.Navigation("Products");
                 });
 

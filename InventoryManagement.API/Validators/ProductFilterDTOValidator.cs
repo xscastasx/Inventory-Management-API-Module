@@ -23,16 +23,6 @@ namespace InventoryManagement.API.Validators
             RuleFor(x => x.CategoryId)
                 .GreaterThan(0).When(x => x.CategoryId.HasValue)
                 .WithMessage("CategoryId must be greater than 0.");
-
-            // Price range
-            RuleFor(x => x)
-                .Must(x => !(x.MinPrice.HasValue && x.MaxPrice.HasValue) || x.MinPrice <= x.MaxPrice)
-                .WithMessage("MinPrice cannot be greater than MaxPrice.");
-
-            // Stock range
-            RuleFor(x => x)
-                .Must(x => !(x.MinStock.HasValue && x.MaxStock.HasValue) || x.MinStock <= x.MaxStock)
-                .WithMessage("MinStock cannot be greater than MaxStock.");
         }
     }
 
