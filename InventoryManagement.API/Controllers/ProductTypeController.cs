@@ -10,7 +10,7 @@ namespace InventoryManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProductTypeController : ControllerBase
+    public class ProductTypeController : ControllerBase //This whole controller needs refactoring
     {
         private readonly IProductTypeService _service;
 
@@ -26,9 +26,9 @@ namespace InventoryManagement.API.Controllers
             var result = await _service.CreateProductTypeAsync(dto);
 
             if (result is null)
-                return BadRequest(ApiResponse<object>.Fail("A ProductType with this name already exists."));
+                return BadRequest(ApiResponse<object>.Fail("A ProductType with this name already exists.")); //ConflictException
 
-            return Ok(ApiResponse<object>.Ok(result));
+            return Ok(ApiResponse<object>.Ok(result)); //Needs mapper ToReadDTO
         }
 
         // GET ALL

@@ -1,8 +1,11 @@
-﻿namespace InventoryManagement.API.Models
+﻿using InventoryManagement.API.Models.DTOs.Attributes;
+
+namespace InventoryManagement.API.Models
 {
     public class ProductUpdateDTO //DTO for Updating a Product
     {
         public string? Name { get; set; }
+        public List<AttributeValueDTO>? attributeValues { get; set; }
         
     }
 }
