@@ -17,18 +17,48 @@ namespace InventoryManagement.API.Mappers
                 CategoryName = p.ProductType.Category?.Name ?? "",
                 ProductTypeName = p.ProductType?.Name ?? "",
 
-                Attributes = p.AttributeValues.Select(av => new AttributeReadDTO
-                {
-                    AttributeDefinitionId = av.AttributeDefinitionId,
-                    Name = av.AttributeDefinition.Name,
-                    DataType = av.AttributeDefinition.DataType,
+                Attributes = p.AttributeValues.Select(MapAttributeValue).ToList()
 
-                    Value = av.Value,
-                    ValueNumber = av.ValueNumber,
-                    ValueBoolean = av.ValueBoolean,
-                    ValueDate = av.ValueDate
-                }).ToList()
             };
         }
+
+        private static AttributeReadDTO MapAttributeValue(AttributeValue av)
+        {
+            var def = av.AttributeDefinition;
+
+            var dto = new AttributeReadDTO
+            {
+                AttributeDefinitionId = def.Id,
+                Name = def.Name,
+                DataType = def.DataType
+            };
+
+            switch (def.DataType)
+            {
+                case AttributeDataType.Text:
+                case AttributeDataType.Dropdown:
+                    dto.Value = av.Value;
+                    break;
+
+                case AttributeDataType.Number:
+                case AttributeDataType.Decimal:
+                    dto.ValueNumber = av.ValueNumber;
+                    break;
+
+                case AttributeDataType.Boolean:
+                    dto.ValueBoolean = av.ValueBoolean;
+                    break;
+
+                case AttributeDataType.Date:
+                    dto.ValueDate = av.ValueDate;
+                    break;
+
+                default:
+                    throw new NotSupportedException($"Unsupported data type: {def.DataType}");
+            }
+
+            return dto;
+        }
+
     }
 }

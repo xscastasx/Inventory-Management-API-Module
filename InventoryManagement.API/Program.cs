@@ -38,6 +38,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSingleton<IProductRules, ProductRules>();
 
+builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();

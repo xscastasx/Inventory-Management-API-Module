@@ -24,52 +24,37 @@ namespace InventoryManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<ProductReadDTO>.Fail("Invalid product data."));
+            var response = await _service.CreateProductAsync(dto);
 
-            var result = await _service.CreateProductAsync(dto);
+            if (!response.Success)
+                return BadRequest(response);
 
-            if (!result.Validation.IsValid)
-                return BadRequest(ApiResponse<ProductReadDTO>.Fail(result.Validation.Errors));
-
-            var dtoRead = ProductMapper.ToReadDTO(result.Product);
-            return Ok(ApiResponse<ProductReadDTO>.Ok(dtoRead));
+            return Ok(response);
         }
-
 
         /// <summary>
         /// Gets all products with filters, sorting and pagination
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query) //DTO to Entity
+        public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
         {
             var result = await _service.GetProductsAsync(query);
-            return Ok(ApiResponse<PagedResponse<ProductReadDTO>>.Ok(
-    new PagedResponse<ProductReadDTO>
-    {
-        Items = result.Items.Select(ProductMapper.ToReadDTO).ToList(),
-        TotalCount = result.TotalCount,
-        Page = result.Page,
-        PageSize = result.PageSize,
-        TotalPages = result.TotalPages
-    }
-));
-
+            return Ok(ApiResponse<PagedResponse<ProductReadDTO>>.Ok(result));
         }
 
         /// <summary>
         /// Gets product by ID
         /// </summary>
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id) //Could be refactored?
+        public async Task<IActionResult> GetById(int id)
         {
-            var product = await _service.GetProductByIdAsync(id);
-            if (product is null)
-                return NotFound(ApiResponse<ProductReadDTO>.Fail("Product not found.")); //Raw String
+            var dto = await _service.GetProductByIdAsync(id);
+            if (dto is null)
+                return NotFound(ApiResponse<ProductReadDTO>.Fail("Product not found."));
 
-            var dto = ProductMapper.ToReadDTO(product); //Entity to DTO
             return Ok(ApiResponse<ProductReadDTO>.Ok(dto));
         }
+
 
         /// <summary>
         /// Gets a product by a search query
@@ -78,22 +63,19 @@ namespace InventoryManagement.API.Controllers
         /// <returns>A product if it exists, otherwise null</returns>
 
         [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] string query) //Could be refactored?
+        public async Task<IActionResult> SearchAsync([FromQuery] string query)
         {
             if (string.IsNullOrWhiteSpace(query))
-                return BadRequest(ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty.")); //Raw String
+                return BadRequest(ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty."));
 
-            var results = await _service.SearchProductsAsync(query);
+            var dtoList = await _service.SearchProductsAsync(query);
 
-            if (results.Count == 0)
-                return NotFound(ApiResponse<List<ProductReadDTO>>.Fail("No products match your search.")); //Raw String
-
-            var dtoList = results
-                .Select(ProductMapper.ToReadDTO) //Entity to DTO
-                .ToList();
+            if (dtoList.Count == 0)
+                return NotFound(ApiResponse<List<ProductReadDTO>>.Fail("No products match your search."));
 
             return Ok(ApiResponse<List<ProductReadDTO>>.Ok(dtoList));
         }
+
 
         /// <summary>
         /// Updates product in inventory
@@ -106,8 +88,7 @@ namespace InventoryManagement.API.Controllers
             if (updated is null)
                 return NotFound(ApiResponse<ProductReadDTO>.Fail("Product not found.")); //Raw String
 
-            var dtoRead = ProductMapper.ToReadDTO(updated); //Entity to DTO
-            return Ok(ApiResponse<ProductReadDTO>.Ok(dtoRead));
+            return Ok(ApiResponse<ProductReadDTO>.Ok(updated));
         }
 
         /// <summary>

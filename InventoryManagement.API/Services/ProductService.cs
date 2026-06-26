@@ -8,6 +8,7 @@ using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Rules;
 using Microsoft.EntityFrameworkCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace InventoryManagement.API.Services
 {
@@ -26,19 +27,23 @@ namespace InventoryManagement.API.Services
             _productRules = productRules;
         }
 
-        public async Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto)
+        public async Task<ApiResponse<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto)
         {
             var validation = await _helpers.ValidateProductForCreationAsync(dto);
+
             if (!validation.IsValid)
-                return new ProductCreationResult { Product = null, Validation = validation };
+                return ApiResponse<ProductReadDTO>.Fail(validation.Errors);
 
             var product = await _productFactory.CreateAsync(dto);
 
             _db.Products.Add(product);
             await _db.SaveChangesAsync();
 
-            return new ProductCreationResult { Product = product, Validation = validation };
+            var dtoRead = ProductMapper.ToReadDTO(product);
+
+            return ApiResponse<ProductReadDTO>.Ok(dtoRead);
         }
+
 
 
 
@@ -52,21 +57,28 @@ namespace InventoryManagement.API.Services
         }
 
 
-        public async Task<Product?> GetProductByIdAsync(int id)
+        public async Task<ProductReadDTO?> GetProductByIdAsync(int id)
         {
-            return await _db.Products.Include(p => p.ProductType).
-                ThenInclude(pt => pt.Category).
-                Include(p => p.AttributeValues).
-                FirstOrDefaultAsync(p => p.Id == id);
+            var product = await _db.Products
+                .Include(p => p.ProductType)
+                .ThenInclude(pt => pt.Category)
+                .Include(p => p.AttributeValues)
+                .ThenInclude(av => av.AttributeDefinition)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null)
+                return null;
+
+            return ProductMapper.ToReadDTO(product);
         }
 
-        public async Task<PagedResponse<Product>> GetProductsAsync(ProductQueryDTO dto) //DTO to Entity
+        public async Task<PagedResponse<ProductReadDTO>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
         {
             IQueryable<Product> query = _db.Products.Include(p => p.ProductType);
 
             // Apply pipeline
-            query = ApplyFilters(query, dto.Filter);
-            query = ApplySorting(query, dto.Sort);
+            query = ApplyFilters(query, dto.Filter); //Adds filters to the query
+            query = ApplySorting(query, dto.Sort); //Adds sorting to the query
 
             // Count BEFORE pagination
             int totalCount = await query.CountAsync();
@@ -75,12 +87,15 @@ namespace InventoryManagement.API.Services
             query = ApplyPagination(query, dto.Pagination);
 
             // Fetch items
-            var items = await query.ToListAsync();
+            var items = await query.ToListAsync(); //Stores all the fetched items into a list
+
+            var dtoList = items.Select(ProductMapper.ToReadDTO).ToList();
+
 
             // Build response
-            return new PagedResponse<Product>
+            return new PagedResponse<ProductReadDTO>
             {
-                Items = items,
+                Items = dtoList,
                 TotalCount = totalCount,
                 Page = dto.Pagination.Page,
                 PageSize = dto.Pagination.PageSize,
@@ -99,6 +114,12 @@ namespace InventoryManagement.API.Services
                 query = query.Where(p => p.ProductType.CategoryId == filter.CategoryId);
             }
 
+            //ProductType filter
+            if (filter.ProductTypeId.HasValue)
+            {
+                query = query.Where(p => p.ProductTypeId == filter.ProductTypeId);
+            }
+
             // Name filter (case-insensitive)
             if (!string.IsNullOrWhiteSpace(filter.Name))
             {
@@ -113,6 +134,7 @@ namespace InventoryManagement.API.Services
 
                 query = query.Where(p =>
                     p.Name.ToLower().Contains(search) ||
+                    p.ProductType.Name.ToLower().Contains(search) ||
                     p.ProductType.Category.Name.ToLower().Contains(search)
                 );
             }
@@ -140,6 +162,11 @@ namespace InventoryManagement.API.Services
                         ? query.OrderByDescending(p => p.ProductType.Category.Name)
                         : query.OrderBy(p => p.ProductType.Category.Name);
                     break;
+                case "producttype":
+                    query = sort.SortDescending
+                        ? query.OrderByDescending(p => p.ProductType.Name)
+                        : query.OrderBy(p => p.ProductType.Name);
+                    break;
             }
 
             return query;
@@ -160,7 +187,7 @@ namespace InventoryManagement.API.Services
             return query;
         }
 
-        public async Task<Product?> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
+        public async Task<ProductReadDTO?> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
             var product = await _db.Products.FindAsync(id);
             if (product is null)
@@ -176,7 +203,9 @@ namespace InventoryManagement.API.Services
 
             await _db.SaveChangesAsync();
 
-            return product;
+            var updatedProduct = ProductMapper.ToReadDTO(product);
+
+            return updatedProduct;
         }
 
         public async Task<bool> DeleteProductAsync(int id)
@@ -188,14 +217,13 @@ namespace InventoryManagement.API.Services
             if (!await _productRules.CanDelete(product))
                 return false;
 
-
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
 
             return true;
         }
 
-        private bool TryParseTypedValue(AttributeDataType dataType, string value,
+        /*private bool TryParseTypedValue(AttributeDataType dataType, string value,
     out decimal? number, out bool? boolean, out DateTime? date)
 
         {
@@ -240,8 +268,9 @@ namespace InventoryManagement.API.Services
                     return false;
             }
 
-        }
-        public async Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value)
+        }*/
+
+        /* public async Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value)
         {
             var product = await _db.Products
                 .Include(p => p.AttributeValues)
@@ -290,14 +319,26 @@ namespace InventoryManagement.API.Services
 
             await _db.SaveChangesAsync();
             return true;
-        }
+        }*/
 
-        public async Task<List<Product>> SearchProductsAsync(string query)
+        public async Task<List<ProductReadDTO>> SearchProductsAsync(string query)
         {
-            return await _db.Products.Include(p => p.ProductType)
+            var q = query.ToLower();
+
+            var results = await _db.Products.Include(p => p.ProductType)
                 .ThenInclude(pt => pt.Category)
-                .Where(p => p.Name.Contains(query))
+                .Where(p =>
+    p.Name.ToLower().Contains(q) ||
+    p.ProductType.Name.ToLower().Contains(q) ||
+    p.ProductType.Category.Name.ToLower().Contains(q))
                 .ToListAsync();
+
+            if (results.Count == 0)
+                return new List<ProductReadDTO>();
+
+            var dtoList = results.Select(ProductMapper.ToReadDTO).ToList();
+
+            return dtoList;
         }
     }
 }

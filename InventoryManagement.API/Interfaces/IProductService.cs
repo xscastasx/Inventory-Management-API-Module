@@ -5,14 +5,14 @@ namespace InventoryManagement.API.Interfaces
 {
     public interface IProductService
     {
-        Task<ProductCreationResult> CreateProductAsync(ProductCreateDTO dto);
+        Task<ApiResponse<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto);
         Task<List<Product>> GetAllProductsAsync();
-        Task<Product?> GetProductByIdAsync(int id);
-        Task<PagedResponse<Product>> GetProductsAsync(ProductQueryDTO dto);
-        Task<Product?> UpdateProductAsync(int id, ProductUpdateDTO dto);
+        Task<ProductReadDTO?> GetProductByIdAsync(int id);
+        Task<PagedResponse<ProductReadDTO>> GetProductsAsync(ProductQueryDTO dto);
+        Task<ProductReadDTO?> UpdateProductAsync(int id, ProductUpdateDTO dto);
         Task<bool> DeleteProductAsync(int id);
-        Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value);
-        Task<List<Product>> SearchProductsAsync(string query);
+        //Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value);
+        Task<List<ProductReadDTO>> SearchProductsAsync(string query);
     }
 
 }
