@@ -23,6 +23,7 @@ namespace InventoryManagement.API.Factory
                 Options = dTO.Options,
                 MinValue = dTO.MinValue,
                 MaxValue = dTO.MaxValue,
+                ProductTypeId = dTO.ProductTypeId,
                 Unit = dTO.Unit,
             };
         }
@@ -42,4 +43,4 @@ namespace InventoryManagement.API.Factory
 
     }
 }
-}
+

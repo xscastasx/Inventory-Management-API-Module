@@ -37,9 +37,10 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddSingleton<ICategoryRules, CategoryRules>();
-builder.Services.AddSingleton<IProductTypeRules, ProductTypeRules>();
-builder.Services.AddSingleton<IProductRules, ProductRules>();
+builder.Services.AddScoped<ICategoryRules, CategoryRules>();
+builder.Services.AddScoped<IProductTypeRules, ProductTypeRules>();
+builder.Services.AddScoped<IProductRules, ProductRules>();
+builder.Services.AddScoped<IAttributeDefinitionRules, AttributeDefinitionRules>();
 
 builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
@@ -48,6 +49,7 @@ builder.Services.AddScoped<IProductTypeFactory, ProductTypeFactory>();
 builder.Services.AddScoped<IAttributeDefinitionFactory, AttributeDefinitionFactory>();
 
 builder.Services.AddScoped<IAttributeDefinitionUpdater, AttributeDefinitionUpdater>();
+builder.Services.AddScoped<IProductUpdater, ProductUpdater>();
 
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();

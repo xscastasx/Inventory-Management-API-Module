@@ -47,7 +47,7 @@ namespace InventoryManagement.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var response = await _service.GetAllProductTypesAsync();
+            var response = await _service.GetProductTypeByIdAsync(id);
 
             if (!response.Success)
                 return BadRequest(response);

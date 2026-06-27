@@ -5,6 +5,7 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
 using InventoryManagement.API.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,22 +35,42 @@ namespace InventoryManagement.API.Factory
 
             foreach (var def in productType.AttributeDefinitions)
             {
+                if (def.IsSystem && def.Name == "Stock")
+                {
+
+                    var attributeValue = new AttributeValue
+                    {
+                        AttributeDefinitionId = def.Id
+                    };
+
+                    // Use the builder to assign the user-provided initial stock
+                    _builder.AssignTypedValue(
+                        def,
+                        new AttributeValueDTO { Value = dto.InitialStock.ToString() },
+                        attributeValue
+                    );
+
+                    product.AttributeValues.Add(attributeValue);
+                    continue;
+                }
+
                 var dtoValue = dto.Attributes
-    .FirstOrDefault(a => a.AttributeDefinitionId == def.Id);
+                    .FirstOrDefault(a => a.AttributeDefinitionId == def.Id);
 
                 if (dtoValue is null)
                     throw new ValidationException($"Missing value for attribute '{def.Name}'.");
 
-                var attributeValue = new AttributeValue
+                var userAttributeValue = new AttributeValue
                 {
                     AttributeDefinitionId = def.Id
                 };
 
-                _builder.AssignTypedValue(def, dtoValue, attributeValue);
+                _builder.AssignTypedValue(def, dtoValue, userAttributeValue);
 
-                product.AttributeValues.Add(attributeValue);
+
+                product.AttributeValues.Add(userAttributeValue);
             }
-
+           
             return product;
         }
 

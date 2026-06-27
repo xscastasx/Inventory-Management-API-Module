@@ -19,13 +19,16 @@ namespace InventoryManagement.API.Services
         private readonly ServiceHelpers _helpers;
         private readonly IProductFactory _productFactory;
         private readonly IProductRules _productRules;
+        private readonly IProductUpdater _updater;
 
-        public ProductService(AppDbContext db, ServiceHelpers helpers, IProductFactory productFactory, IProductRules productRules)
+        public ProductService(AppDbContext db, ServiceHelpers helpers, 
+            IProductFactory productFactory, IProductRules productRules, IProductUpdater updater)
         {
             _db = db;
             _helpers = helpers;
             _productFactory = productFactory;
             _productRules = productRules;
+            _updater = updater;
         }
 
         public async Task<ApiResponse<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto)
@@ -63,7 +66,12 @@ namespace InventoryManagement.API.Services
 
         public async Task<ApiResponse<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
         {
-            IQueryable<Product> query = _db.Products.Include(p => p.ProductType);
+            IQueryable<Product> query = _db.Products
+    .Include(p => p.ProductType)
+    .ThenInclude(pt => pt.Category)
+    .Include(p => p.AttributeValues)
+        .ThenInclude(av => av.AttributeDefinition);
+
 
             // Apply pipeline
             query = ApplyFilters(query, dto.Filter); //Adds filters to the query
@@ -180,22 +188,21 @@ namespace InventoryManagement.API.Services
 
         public async Task<ApiResponse<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
-            var product = await _db.Products.FindAsync(id);
+            var results = await _db.Products
+    .Include(p => p.AttributeValues)
+        .ThenInclude(av => av.AttributeDefinition)
+    .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (product == null)
+            if (results == null)
                 return ApiResponse<ProductReadDTO>.Fail("Product not found.");
 
-            if (dto.Name is not null)
-            {
-                if (await _helpers.ProductNameExistsAsync(dto.Name))
-                    throw new ConflictException("A product with that name already exists."); //Here
-
-                product.Name = dto.Name;
-            }
+            var product = await _updater.ApplyUpdateAsync(results, dto);
 
             await _db.SaveChangesAsync();
 
-            return ApiResponse<ProductReadDTO>.Ok(ProductMapper.ToReadDTO(product));
+            var dtoRead = ProductMapper.ToReadDTO(product);
+
+            return ApiResponse<ProductReadDTO>.Ok(dtoRead);
         }
 
         public async Task<ApiResponse<bool>> DeleteProductAsync(int id)

@@ -1,9 +1,10 @@
 ﻿using InventoryManagement.API.Data;
+using InventoryManagement.API.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Rules
 {
-    public class AttributeDefinitionRules
+    public class AttributeDefinitionRules : IAttributeDefinitionRules
     {
         private readonly AppDbContext _db;
 
@@ -16,6 +17,12 @@ namespace InventoryManagement.API.Rules
             return await _db.AttributeDefinitions.AnyAsync(d => d.ProductTypeId == productTypeId &&
                                d.Name == name &&
                                d.Id != excludeId);
+        }
+
+        public async Task<bool> HasAssignedValuesAsync(int attributeDefinitionId)
+        {
+            return await _db.AttributeValues
+                .AnyAsync(v => v.AttributeDefinitionId == attributeDefinitionId);
         }
 
     }

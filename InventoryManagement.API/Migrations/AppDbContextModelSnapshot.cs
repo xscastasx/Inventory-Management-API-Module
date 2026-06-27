@@ -51,7 +51,13 @@ namespace InventoryManagement.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsEditable")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystem")
                         .HasColumnType("boolean");
 
                     b.Property<decimal?>("MaxValue")
@@ -97,17 +103,16 @@ namespace InventoryManagement.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Value")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool?>("ValueBoolean")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime?>("ValueDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp");
 
                     b.Property<decimal?>("ValueNumber")
-                        .HasColumnType("numeric");
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 

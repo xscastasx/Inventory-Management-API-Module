@@ -19,7 +19,9 @@ namespace InventoryManagement.API.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new AttributeDefinitionConfiguration());
+            modelBuilder.ApplyConfiguration(new AttributeValueConfiguration());
         }
+
 
 
 

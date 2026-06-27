@@ -29,13 +29,13 @@ public class AttributeDefinitionService : IAttributeDefinitionService
     // CREATE
     public async Task<ApiResponse<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
     {
+        Console.WriteLine($"Creating AttributeDefinition for ProductTypeId = {dto.ProductTypeId}");
+
         if (!await _helpers.ProductTypeExistsAsync(dto.ProductTypeId))
             return ApiResponse<AttributeDefinitionReadDTO>.Fail("No product type exists.");
 
         if (await AttributeNameExistsAsync(dto.ProductTypeId, dto.Name))
             return ApiResponse<AttributeDefinitionReadDTO>.Fail("An attribute with that name already exists.");
-
-        var dataType = _helpers.MapToEnum(dto.DataType);
 
         var def = _factory.Create(dto);
 
@@ -107,18 +107,27 @@ public class AttributeDefinitionService : IAttributeDefinitionService
 
 
     // DELETE
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<ApiResponse<bool>> DeleteAsync(int id)
     {
         var def = await _db.AttributeDefinitions.FindAsync(id);
 
         if (def == null)
-            return false;
+            return ApiResponse<bool>.Fail("AttributeDefinition not found.");
+
+        // RULE: System attributes cannot be deleted
+        if (def.IsSystem)
+            return ApiResponse<bool>.Fail("System attributes cannot be deleted.");
+
+        // RULE: Cannot delete if any product has a value for this definition
+        if (await _rules.HasAssignedValuesAsync(id))
+            return ApiResponse<bool>.Fail("Cannot delete this attribute because products have values assigned to it.");
 
         _db.AttributeDefinitions.Remove(def);
         await _db.SaveChangesAsync();
 
-        return true;
+        return ApiResponse<bool>.Ok(true);
     }
+
 
     private async Task<bool> AttributeNameExistsAsync(int productTypeId, string name)
     {

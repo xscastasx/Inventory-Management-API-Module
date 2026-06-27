@@ -14,8 +14,8 @@ namespace InventoryManagement.API.Mappers
                 Id = p.Id,
                 Name = p.Name,
 
-                CategoryName = p.ProductType.Category?.Name ?? "",
-                ProductTypeName = p.ProductType?.Name ?? "",
+                Category = p.ProductType.Category?.Name ?? "",
+                ProductType = p.ProductType?.Name ?? "",
 
                 Attributes = p.AttributeValues.Select(MapAttributeValue).ToList()
 

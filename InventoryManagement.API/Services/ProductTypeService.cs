@@ -34,6 +34,9 @@ namespace InventoryManagement.API.Services
                 return ApiResponse<ProductTypeReadDTO>.Fail("A product type with that name already exists."); //Here
             }
 
+            if (!await _helpers.CategoryExistsAsync(dto.CategoryId))
+                return ApiResponse<ProductTypeReadDTO>.Fail("Category not found.");
+
             var productType = _factory.Create(dto);
 
             _db.ProductTypes.Add(productType);
