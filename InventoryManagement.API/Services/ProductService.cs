@@ -198,19 +198,19 @@ namespace InventoryManagement.API.Services
             return ApiResponse<ProductReadDTO>.Ok(ProductMapper.ToReadDTO(product));
         }
 
-        public async Task<bool> DeleteProductAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteProductAsync(int id)
         {
             var product = await _db.Products.FindAsync(id);
             if (product is null)
-                return false; //Here False
+                return ApiResponse<bool>.Fail("Product not found."); //Here False
 
-            if (!await _productRules.CanDelete(product))
-                return false;
+            if (!await _productRules.CanDeleteAsync(id))
+                return ApiResponse<bool>.Fail("Cannot delete products with stock.");
 
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
 
-            return true;
+            return ApiResponse<bool>.Ok(true);
         }
 
         public async Task<ApiResponse<List<ProductReadDTO>>> SearchProductsAsync(string query)

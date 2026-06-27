@@ -1,81 +1,110 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Mappers;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 public class AttributeDefinitionService : IAttributeDefinitionService
 {
     private readonly AppDbContext _db;
     private readonly ServiceHelpers _helpers;
+    private readonly IAttributeDefinitionFactory _factory;
+    private readonly IAttributeDefinitionRules _rules;
+    private readonly IAttributeDefinitionUpdater _updater;
 
-    public AttributeDefinitionService(AppDbContext db, ServiceHelpers helpers)
+    public AttributeDefinitionService(AppDbContext db, ServiceHelpers helpers, 
+        IAttributeDefinitionFactory factory, IAttributeDefinitionRules rules, IAttributeDefinitionUpdater updater)
     {
         _db = db;
         _helpers = helpers;
+        _factory = factory;
+        _rules = rules;
+        _updater = updater;
     }
 
     // CREATE
-    public async Task<AttributeDefinition?> CreateAsync(AttributeDefinitionCreateDTO dto)
+    public async Task<ApiResponse<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
     {
         if (!await _helpers.ProductTypeExistsAsync(dto.ProductTypeId))
-            return null;
+            return ApiResponse<AttributeDefinitionReadDTO>.Fail("No product type exists.");
 
         if (await AttributeNameExistsAsync(dto.ProductTypeId, dto.Name))
-            return null;
+            return ApiResponse<AttributeDefinitionReadDTO>.Fail("An attribute with that name already exists.");
 
-        var dataType = MapToEnum(dto.DataType);
+        var dataType = _helpers.MapToEnum(dto.DataType);
 
-        var def = new AttributeDefinition //This should go into a mapper
-        {
-            Name = dto.Name,
-            DataType = dataType,
-            IsRequired = dto.IsRequired,
-            ProductTypeId = dto.ProductTypeId,
-        };
+        var def = _factory.Create(dto);
 
         _db.AttributeDefinitions.Add(def);
         await _db.SaveChangesAsync();
 
-        return def;
+        var dtoRead = AttributeDefinitionMapper.ToReadDTO(def);
+
+        return ApiResponse<AttributeDefinitionReadDTO>.Ok(dtoRead);
     }
 
     // READ BY ID
-    public async Task<AttributeDefinition?> GetByIdAsync(int id)
+    public async Task<ApiResponse<AttributeDefinitionReadDTO?>> GetByIdAsync(int id)
     {
-        return await _db.AttributeDefinitions
+        var result = await _db.AttributeDefinitions
             .FirstOrDefaultAsync(d => d.Id == id);
+
+        if (result == null)
+            return ApiResponse<AttributeDefinitionReadDTO>.Fail("No definition found");
+
+        var dtoRead = AttributeDefinitionMapper.ToReadDTO(result);
+
+        return ApiResponse<AttributeDefinitionReadDTO>.Ok(dtoRead);
     }
 
     // LIST ALL FOR A PRODUCT TYPE
-    public async Task<List<AttributeDefinition>> GetByProductTypeAsync(int productTypeId)
+    public async Task<ApiResponse<List<AttributeDefinitionReadDTO>>> GetByProductTypeAsync(int productTypeId)
     {
-        return await _db.AttributeDefinitions
+        var results = await _db.AttributeDefinitions
             .Where(d => d.ProductTypeId == productTypeId)
             .ToListAsync();
+
+        if (results.Count == 0)
+                return ApiResponse<List<AttributeDefinitionReadDTO>>.Fail("No product types with that definition found.");
+
+        var dtoRead = results.Select(AttributeDefinitionMapper.ToReadDTO).ToList();
+
+        return ApiResponse<List<AttributeDefinitionReadDTO>>.Ok(dtoRead);
     }
 
     // UPDATE
-    public async Task<AttributeDefinition?> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto)
+    public async Task<ApiResponse<AttributeDefinitionReadDTO?>> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto)
     {
         var def = await _db.AttributeDefinitions.FindAsync(id);
 
         if (def == null)
-            return null;
+            return ApiResponse<AttributeDefinitionReadDTO?>.Fail("Definition not found");
 
-        if (dto.Name != null)
-            def.Name = dto.Name;
+        // RULE: Name uniqueness
+        if (dto.Name != null &&
+            await _rules.NameExistsAsync(dto.Name, def.ProductTypeId, id))
+        {
+            return ApiResponse<AttributeDefinitionReadDTO?>.Fail("Name already exists for this ProductType.");
+        }
 
-        if (dto.DataType != null)
-            def.DataType = MapToEnum(dto.DataType);
+        // RULE: System attributes cannot change DataType
+        if (def.IsSystem && dto.DataType != null)
+            return ApiResponse<AttributeDefinitionReadDTO?>.Fail("System attributes cannot change data type.");
 
-        def.IsRequired = dto.IsRequired ?? def.IsRequired;
+        // APPLY UPDATES
+        _updater.ApplyUpdates(def, dto);
 
         await _db.SaveChangesAsync();
 
-        return def;
+        var dtoRead = AttributeDefinitionMapper.ToReadDTO(def);
+
+        return ApiResponse<AttributeDefinitionReadDTO>.Ok(dtoRead);
     }
+
 
     // DELETE
     public async Task<bool> DeleteAsync(int id)
@@ -94,20 +123,5 @@ public class AttributeDefinitionService : IAttributeDefinitionService
     private async Task<bool> AttributeNameExistsAsync(int productTypeId, string name)
     {
         return await _db.AttributeDefinitions.AnyAsync(d => d.ProductTypeId == productTypeId && d.Name == name);
-    }
-
-    private AttributeDataType MapToEnum(string type)
-    {
-        return type.Trim().ToLower() switch
-        {
-            "text" => AttributeDataType.Text,
-            "number" => AttributeDataType.Number,
-            "decimal" => AttributeDataType.Decimal,
-            "yesno" => AttributeDataType.Boolean,
-            "boolean" => AttributeDataType.Boolean,
-            "date" => AttributeDataType.Date,
-            "dropdown" => AttributeDataType.Dropdown,
-            _ => throw new ArgumentException($"Invalid attribute data type: {type}")
-        };
     }
 }

@@ -56,5 +56,20 @@ namespace InventoryManagement.API.Helpers
             return result;
 
         }
+
+        public AttributeDataType MapToEnum(string type)
+        {
+            return type.Trim().ToLower() switch
+            {
+                "text" => AttributeDataType.Text,
+                "number" => AttributeDataType.Number,
+                "decimal" => AttributeDataType.Decimal,
+                "yesno" => AttributeDataType.Boolean,
+                "boolean" => AttributeDataType.Boolean,
+                "date" => AttributeDataType.Date,
+                "dropdown" => AttributeDataType.Dropdown,
+                _ => throw new ArgumentException($"Invalid attribute data type: {type}")
+            };
+        }
     }
 }

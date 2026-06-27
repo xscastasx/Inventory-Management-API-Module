@@ -6,11 +6,11 @@ namespace InventoryManagement.API.Interfaces
 {
     public interface IProductTypeService
     {
-        Task<ProductType?> CreateProductTypeAsync(ProductTypeCreateDTO dto);
-        Task<List<ProductType>> GetAllProductTypesAsync();
-        Task<ProductType?> GetProductTypeByIdAsync(int id);
-        Task<ProductType?> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto);
-        Task<bool> DeleteProductTypeAsync(int id);
+        Task<ApiResponse<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto);
+        Task<ApiResponse<List<ProductTypeReadDTO>>> GetAllProductTypesAsync();
+        Task<ApiResponse<ProductTypeReadDTO?>> GetProductTypeByIdAsync(int id);
+        Task<ApiResponse<ProductTypeReadDTO?>> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto);
+        Task<ApiResponse<bool>> DeleteProductTypeAsync(int id);
     }
 
 }

@@ -1,14 +1,15 @@
-﻿using InventoryManagement.API.Models.Domain;
+﻿using InventoryManagement.API.Models;
+using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Interfaces
 {
     public interface IAttributeDefinitionService
     {
-        Task<AttributeDefinition?> CreateAsync(AttributeDefinitionCreateDTO dto);
-        Task<AttributeDefinition?> GetByIdAsync(int id);
-        Task<List<AttributeDefinition>> GetByProductTypeAsync(int productTypeId);
-        Task<AttributeDefinition?> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto);
-        Task<bool> DeleteAsync(int id);
+        Task<ApiResponse<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto);
+        Task<ApiResponse<AttributeDefinitionReadDTO?>> GetByIdAsync(int id);
+        Task<ApiResponse<List<AttributeDefinitionReadDTO>>> GetByProductTypeAsync(int productTypeId);
+        Task<ApiResponse<AttributeDefinitionReadDTO?>> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto);
+        Task<ApiResponse<bool>> DeleteAsync(int id);
     }
 }

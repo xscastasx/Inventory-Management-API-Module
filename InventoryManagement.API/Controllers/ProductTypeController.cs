@@ -23,56 +23,60 @@ namespace InventoryManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ProductTypeCreateDTO dto)
         {
-            var result = await _service.CreateProductTypeAsync(dto);
+            var response = await _service.CreateProductTypeAsync(dto);
 
-            if (result is null)
-                return BadRequest(ApiResponse<object>.Fail("A ProductType with this name already exists.")); //ConflictException
+            if (!response.Success)
+                return BadRequest(response);
 
-            return Ok(ApiResponse<object>.Ok(result)); //Needs mapper ToReadDTO
+            return Ok(response);
         }
 
         // GET ALL
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var types = await _service.GetAllProductTypesAsync();
-            return Ok(ApiResponse<object>.Ok(types));
+            var response = await _service.GetAllProductTypesAsync();
+
+            if (!response.Success)
+                return BadRequest(response);
+
+            return Ok(response);
         }
 
         // GET BY ID
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var type = await _service.GetProductTypeByIdAsync(id);
+            var response = await _service.GetAllProductTypesAsync();
 
-            if (type is null)
-                return NotFound(ApiResponse<object>.Fail("ProductType not found."));
+            if (!response.Success)
+                return BadRequest(response);
 
-            return Ok(ApiResponse<object>.Ok(type));
+            return Ok(response);
         }
 
         // UPDATE
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductTypeUpdateDTO dto)
         {
-            var updated = await _service.UpdateProductTypeAsync(id, dto);
+            var response = await _service.GetAllProductTypesAsync();
 
-            if (updated is null)
-                return BadRequest(ApiResponse<object>.Fail("Invalid update. Name may already exist or ProductType not found."));
+            if (!response.Success)
+                return BadRequest(response);
 
-            return Ok(ApiResponse<object>.Ok(updated));
+            return Ok(response);
         }
 
         // DELETE
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteProductTypeAsync(id);
+            var response = await _service.GetAllProductTypesAsync();
 
-            if (!deleted)
-                return BadRequest(ApiResponse<object>.Fail("Cannot delete ProductType. It may not exist."));
+            if (!response.Success)
+                return BadRequest(response);
 
-            return Ok(ApiResponse<object>.Ok("ProductType deleted successfully."));
+            return Ok(response);
         }
     }
 }

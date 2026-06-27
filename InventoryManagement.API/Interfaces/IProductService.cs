@@ -9,8 +9,7 @@ namespace InventoryManagement.API.Interfaces
         Task<ApiResponse<ProductReadDTO?>> GetProductByIdAsync(int id);
         Task<ApiResponse<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto);
         Task<ApiResponse<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto);
-        Task<bool> DeleteProductAsync(int id);
-        //Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value);
+        Task<ApiResponse<bool>> DeleteProductAsync(int id);
         Task<ApiResponse<List<ProductReadDTO>>> SearchProductsAsync(string query);
     }
 

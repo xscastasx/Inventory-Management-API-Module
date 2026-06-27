@@ -7,12 +7,10 @@ namespace InventoryManagement.API.Factory
     {
         public Category Create(CategoryCreateDTO dto)
         {
-            var category = new Category
+            return new Category
             {
                 Name = dto.Name
             };
-
-            return category;
         }
     }
 }

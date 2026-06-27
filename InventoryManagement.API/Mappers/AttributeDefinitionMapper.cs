@@ -8,18 +8,14 @@ namespace InventoryManagement.API.Mappers
     /// </summary>
     public static class AttributeDefinitionMapper
     {
-        public static AttributeDefinitionReadDTO ToReadDTO(AttributeDefinition model)
+        public static AttributeDefinitionReadDTO ToReadDTO(AttributeDefinition definition)
         {
-            if (model == null)
-                return null;
-
             return new AttributeDefinitionReadDTO
             {
-                Id = model.Id,
-                Name = model.Name,
-                DataType = model.DataType.ToString(), // enum → string
-                IsRequired = model.IsRequired,
-                
+                Id = definition.Id,
+                Name = definition.Name,
+                DataType = definition.DataType.ToString(), // enum → string
+                IsRequired = definition.IsRequired,
             };
         }
 

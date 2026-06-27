@@ -6,6 +6,7 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Middleware;
 using InventoryManagement.API.Rules;
 using InventoryManagement.API.Services;
+using InventoryManagement.API.Updaters;
 using InventoryManagement.API.Validators;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -36,11 +37,18 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<ICategoryRules, CategoryRules>();
+builder.Services.AddSingleton<IProductTypeRules, ProductTypeRules>();
 builder.Services.AddSingleton<IProductRules, ProductRules>();
 
 builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
 builder.Services.AddScoped<ICategoryFactory, CategoryFactory>();
+builder.Services.AddScoped<IProductTypeFactory, ProductTypeFactory>();
+builder.Services.AddScoped<IAttributeDefinitionFactory, AttributeDefinitionFactory>();
+
+builder.Services.AddScoped<IAttributeDefinitionUpdater, AttributeDefinitionUpdater>();
+
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();

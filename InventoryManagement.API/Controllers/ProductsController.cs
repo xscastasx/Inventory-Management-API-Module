@@ -91,12 +91,12 @@ namespace InventoryManagement.API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteById(int id)
         {
-            var success = await _service.DeleteProductAsync(id);
+            var response = await _service.DeleteProductAsync(id);
 
-            if (!success)
-                return BadRequest(ApiResponse<string>.Fail("Cannot delete product. It may not exist or still has stock."));
+            if (!response.Success)
+                return BadRequest(response);
 
-            return Ok(ApiResponse<string>.Ok("Product deleted successfully.")); //Raw String
+            return Ok(response);
         }
     }
 }

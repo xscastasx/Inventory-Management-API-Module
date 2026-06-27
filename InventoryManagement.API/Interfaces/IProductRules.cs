@@ -4,6 +4,6 @@ namespace InventoryManagement.API.Interfaces
 {
     public interface IProductRules
     {
-        Task<bool> CanDelete(Product product);
+        Task<bool> CanDeleteAsync(int id);
     }
 }
