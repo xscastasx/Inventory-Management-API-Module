@@ -38,8 +38,13 @@ namespace InventoryManagement.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
         {
-            var result = await _service.GetProductsAsync(query);
-            return Ok(ApiResponse<PagedResponse<ProductReadDTO>>.Ok(result));
+            var response = await _service.GetProductsAsync(query);
+
+            if (!response.Success)
+                return BadRequest(response);
+
+            return Ok(response);
+
         }
 
         /// <summary>
@@ -48,11 +53,9 @@ namespace InventoryManagement.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var dto = await _service.GetProductByIdAsync(id);
-            if (dto is null)
-                return NotFound(ApiResponse<ProductReadDTO>.Fail("Product not found."));
+            var response = await _service.GetProductByIdAsync(id);
+            return response.Success ? Ok(response) : NotFound(response);
 
-            return Ok(ApiResponse<ProductReadDTO>.Ok(dto));
         }
 
 
@@ -65,15 +68,9 @@ namespace InventoryManagement.API.Controllers
         [HttpGet("search")]
         public async Task<IActionResult> SearchAsync([FromQuery] string query)
         {
-            if (string.IsNullOrWhiteSpace(query))
-                return BadRequest(ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty."));
+            var response = await _service.SearchProductsAsync(query);
+            return response.Success ? Ok(response) : NotFound(response);
 
-            var dtoList = await _service.SearchProductsAsync(query);
-
-            if (dtoList.Count == 0)
-                return NotFound(ApiResponse<List<ProductReadDTO>>.Fail("No products match your search."));
-
-            return Ok(ApiResponse<List<ProductReadDTO>>.Ok(dtoList));
         }
 
 
@@ -83,12 +80,9 @@ namespace InventoryManagement.API.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, ProductUpdateDTO dto) //DTO to Entity
         {
-            var updated = await _service.UpdateProductAsync(id, dto);
+            var response = await _service.UpdateProductAsync(id, dto);
+            return response.Success ? Ok(response) : NotFound(response);
 
-            if (updated is null)
-                return NotFound(ApiResponse<ProductReadDTO>.Fail("Product not found.")); //Raw String
-
-            return Ok(ApiResponse<ProductReadDTO>.Ok(updated));
         }
 
         /// <summary>

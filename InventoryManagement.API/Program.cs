@@ -42,7 +42,7 @@ builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
 builder.Services.AddScoped<IAttributeDefinitionService, AttributeDefinitionService>();
 builder.Services.AddScoped<IAttributeValueService, AttributeValueService>();

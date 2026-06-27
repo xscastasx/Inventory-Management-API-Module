@@ -1,5 +1,8 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Mappers;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Categories;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +10,7 @@ using System.Runtime.InteropServices;
 
 namespace InventoryManagement.API.Services
 {
-    public class CategoryService
+    public class CategoryService : ICategoryService
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
@@ -17,17 +20,6 @@ namespace InventoryManagement.API.Services
             _db = db;
             _helpers = helpers;
         }
-
-        public async Task<List<Category>> GetAllAsync()
-        {
-            return await _db.Categories.ToListAsync();
-        }
-
-        public async Task<Category?> GetByIdAsync(int id)
-        {
-            return await _db.Categories.FindAsync(id);
-        }
-
         public async Task<Category?> CreateAsync(string name)
         {
             if (await CategoryNameExistsAsync(name)) 
@@ -39,6 +31,27 @@ namespace InventoryManagement.API.Services
             await _db.SaveChangesAsync();
 
             return category;
+        }
+        public async Task<List<CategoryReadDTO>> GetCategoriesAsync()
+        {
+            var results = await _db.Categories.Include(c => c.ProductTypes)
+                .ThenInclude(c => c.Products).ToListAsync();
+
+            if (results.Count == 0)
+                return new List<CategoryReadDTO>();
+
+            var dtoList = results.Select(CategoryMapper.ToReadDTO).ToList();
+            return dtoList;
+        }
+
+        public async Task<CategoryReadDTO?> GetCategoryByIdAsync(int id)
+        {
+            var result = await _db.Categories.FindAsync(id);
+
+            if (result == null) 
+                return null;
+
+            return CategoryMapper.ToReadDTO(result);
         }
 
         public async Task<Category?> UpdateCategoryAsync(int id, CategoryUpdateDTO dto) //DTO to Entity

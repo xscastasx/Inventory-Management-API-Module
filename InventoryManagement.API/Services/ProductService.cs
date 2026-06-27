@@ -7,6 +7,7 @@ using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Rules;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
@@ -44,20 +45,7 @@ namespace InventoryManagement.API.Services
             return ApiResponse<ProductReadDTO>.Ok(dtoRead);
         }
 
-
-
-
-        public async Task<List<Product>> GetAllProductsAsync() //
-        {
-            return await _db.Products
-                .Include(p => p.ProductType)
-                    .ThenInclude(pt => pt.Category)
-                .Include(p => p.AttributeValues)
-                .ToListAsync();
-        }
-
-
-        public async Task<ProductReadDTO?> GetProductByIdAsync(int id)
+        public async Task<ApiResponse<ProductReadDTO?>> GetProductByIdAsync(int id)
         {
             var product = await _db.Products
                 .Include(p => p.ProductType)
@@ -67,12 +55,13 @@ namespace InventoryManagement.API.Services
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (product == null)
-                return null;
+                return ApiResponse<ProductReadDTO>.Fail("Product not found.");
 
-            return ProductMapper.ToReadDTO(product);
+            return ApiResponse<ProductReadDTO>.Ok(ProductMapper.ToReadDTO(product));
+
         }
 
-        public async Task<PagedResponse<ProductReadDTO>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
+        public async Task<ApiResponse<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
         {
             IQueryable<Product> query = _db.Products.Include(p => p.ProductType);
 
@@ -91,9 +80,8 @@ namespace InventoryManagement.API.Services
 
             var dtoList = items.Select(ProductMapper.ToReadDTO).ToList();
 
-
             // Build response
-            return new PagedResponse<ProductReadDTO>
+           var pagedResult = new PagedResponse<ProductReadDTO>
             {
                 Items = dtoList,
                 TotalCount = totalCount,
@@ -101,6 +89,9 @@ namespace InventoryManagement.API.Services
                 PageSize = dto.Pagination.PageSize,
                 TotalPages = (int)Math.Ceiling(totalCount / (double)dto.Pagination.PageSize)
             };
+
+            return ApiResponse<PagedResponse<ProductReadDTO>>.Ok(pagedResult);
+
         }
 
         private IQueryable<Product> ApplyFilters(IQueryable<Product> query, ProductFilterDTO filter) //DTO to Entity
@@ -187,11 +178,12 @@ namespace InventoryManagement.API.Services
             return query;
         }
 
-        public async Task<ProductReadDTO?> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
+        public async Task<ApiResponse<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
             var product = await _db.Products.FindAsync(id);
-            if (product is null)
-                return null; //Here
+
+            if (product == null)
+                return ApiResponse<ProductReadDTO>.Fail("Product not found.");
 
             if (dto.Name is not null)
             {
@@ -203,9 +195,7 @@ namespace InventoryManagement.API.Services
 
             await _db.SaveChangesAsync();
 
-            var updatedProduct = ProductMapper.ToReadDTO(product);
-
-            return updatedProduct;
+            return ApiResponse<ProductReadDTO>.Ok(ProductMapper.ToReadDTO(product));
         }
 
         public async Task<bool> DeleteProductAsync(int id)
@@ -223,107 +213,12 @@ namespace InventoryManagement.API.Services
             return true;
         }
 
-        /*private bool TryParseTypedValue(AttributeDataType dataType, string value,
-    out decimal? number, out bool? boolean, out DateTime? date)
-
-        {
-            number = null;
-            boolean = null;
-            date = null;
-
-            switch (dataType)
-            {
-                case AttributeDataType.Number:
-                case AttributeDataType.Decimal:
-                    if (decimal.TryParse(value, out var n))
-                    {
-                        number = n;
-                        return true;
-                    }
-                    return false;
-
-                case AttributeDataType.Boolean:
-                    if (bool.TryParse(value, out var b))
-                    {
-                        boolean = b;
-                        return true;
-                    }
-                    return false;
-
-                case AttributeDataType.Date:
-                    if (DateTime.TryParse(value, out var d))
-                    {
-                        date = d;
-                        return true;
-                    }
-                    return false;
-
-                case AttributeDataType.Text:
-                    return true;
-
-                case AttributeDataType.Dropdown:
-                    return true; // you'll validate options elsewhere
-
-                default:
-                    return false;
-            }
-
-        }*/
-
-        /* public async Task<bool> SetAttributeValueAsync(int productId, int definitionId, string value)
-        {
-            var product = await _db.Products
-                .Include(p => p.AttributeValues)
-                .Include(p => p.ProductType)
-                .ThenInclude(pt => pt.AttributeDefinitions)
-                .FirstOrDefaultAsync(p => p.Id == productId);
-
-            if (product is null)
-                return false; //Here False
-
-            var definition = product.ProductType.AttributeDefinitions
-                .FirstOrDefault(d => d.Id == definitionId);
-
-            if (definition is null)
-                return false; //Here False
-
-            if (definition.IsRequired && string.IsNullOrWhiteSpace(value))
-                return false; //Here False
-
-            if (!TryParseTypedValue(definition.DataType, value,
-    out var number, out var boolean, out var date))
-                return false;
-
-            var existing = product.AttributeValues
-                .FirstOrDefault(v => v.AttributeDefinitionId == definitionId);
-
-            if (existing is null)
-            {
-                existing = new AttributeValue
-                {
-                    AttributeDefinitionId = definitionId,
-                    Value = value,
-                    ValueNumber = number,
-                    ValueBoolean = boolean,
-                    ValueDate = date
-                };
-                product.AttributeValues.Add(existing);
-            }
-            else
-            {
-                existing.Value = value;
-                existing.ValueNumber = number;
-                existing.ValueBoolean = boolean;
-                existing.ValueDate = date;
-            }
-
-            await _db.SaveChangesAsync();
-            return true;
-        }*/
-
-        public async Task<List<ProductReadDTO>> SearchProductsAsync(string query)
+        public async Task<ApiResponse<List<ProductReadDTO>>> SearchProductsAsync(string query)
         {
             var q = query.ToLower();
+
+            if (string.IsNullOrWhiteSpace(query))
+                return ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty.");
 
             var results = await _db.Products.Include(p => p.ProductType)
                 .ThenInclude(pt => pt.Category)
@@ -334,11 +229,11 @@ namespace InventoryManagement.API.Services
                 .ToListAsync();
 
             if (results.Count == 0)
-                return new List<ProductReadDTO>();
+                return ApiResponse<List<ProductReadDTO>>.Fail("No products match your search.");
 
             var dtoList = results.Select(ProductMapper.ToReadDTO).ToList();
 
-            return dtoList;
+            return ApiResponse<List<ProductReadDTO>>.Ok(dtoList);
         }
     }
 }
