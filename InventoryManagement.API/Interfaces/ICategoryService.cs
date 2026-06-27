@@ -6,14 +6,14 @@ namespace InventoryManagement.API.Interfaces
 {
     public interface ICategoryService
     {
-        Task<Category?> CreateAsync(string name);
+        Task<ApiResponse<CategoryReadDTO>> CreateAsync(CategoryCreateDTO dto);
 
-        Task<List<CategoryReadDTO>> GetCategoriesAsync();
+        Task<ApiResponse<List<CategoryReadDTO>>> GetCategoriesAsync();
 
-        Task<CategoryReadDTO?> GetCategoryByIdAsync(int id);
+        Task<ApiResponse<CategoryReadDTO?>> GetCategoryByIdAsync(int id);
 
-        Task<Category?> UpdateCategoryAsync(int id, CategoryUpdateDTO dto);
+        Task<ApiResponse<CategoryReadDTO?>> UpdateCategoryAsync(int id, CategoryUpdateDTO dto);
 
-        Task<bool> DeleteCategoryAsync(int id);
+        Task<ApiResponse<bool>> DeleteCategoryAsync(int id);
     }
 }

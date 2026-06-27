@@ -1,5 +1,6 @@
 ﻿using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models;
+using InventoryManagement.API.Models.DTOs.Categories;
 using InventoryManagement.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,38 +20,58 @@ namespace InventoryManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CategoryCreateDTO dto)
         {
-            if (string.IsNullOrWhiteSpace(dto.Name))
-                return BadRequest(ApiResponse<CategoryReadDTO>.Fail("Category name is required."));
+            var response = await _service.CreateAsync(dto);
 
-            var category = await _service.CreateAsync(dto.Name);
+            if (!response.Success)
+                return BadRequest(response);
 
-            if (category is null)
-                return Conflict(ApiResponse<CategoryReadDTO>.Fail("A category with this name already exists."));
-
-            var dtoRead = new CategoryReadDTO { Id = category.Id, Name = category.Name };
-
-            return Ok(ApiResponse<CategoryReadDTO>.Ok(dtoRead));
+            return Ok(response);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var categories = await _service.GetCategoriesAsync();
+            var response = await _service.GetCategoriesAsync();
 
-            return Ok(ApiResponse<List<CategoryReadDTO>>.Ok(categories));
+            if (!response.Success)
+                return NotFound(response);
+
+            return Ok(response);
         }
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var dto = await _service.GetCategoryByIdAsync(id);
+            var response = await _service.GetCategoryByIdAsync(id);
 
-            if (dto is null)
-                return NotFound(ApiResponse<CategoryReadDTO>.Fail("Category not found.")); //raw String
+            if (!response.Success)
+                return NotFound(response);
 
-            return Ok(ApiResponse<CategoryReadDTO>.Ok(dto));
+            return Ok(response);
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateCategory(int id, CategoryUpdateDTO dto)
+        {
+            var response = await _service.UpdateCategoryAsync(id, dto);
+
+            if (!response.Success)
+                return NotFound(response);
+
+            return Ok(response);
+
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteCategory(int id)
+        {
+            var response = await _service.DeleteCategoryAsync(id);
+
+            if (!response.Success)
+                return BadRequest(response);
+
+            return Ok(response);
+        }
         
     }
 }

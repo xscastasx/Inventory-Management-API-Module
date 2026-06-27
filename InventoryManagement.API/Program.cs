@@ -40,6 +40,7 @@ builder.Services.AddSingleton<IProductRules, ProductRules>();
 
 builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
+builder.Services.AddScoped<ICategoryFactory, CategoryFactory>();
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();

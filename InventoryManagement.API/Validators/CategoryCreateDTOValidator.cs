@@ -6,7 +6,11 @@ namespace InventoryManagement.API.Validators
     {
         public CategoryCreateDTOValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Category name is required");
+            RuleFor(x => x.Name)
+                .NotEmpty().WithMessage("Category name is required.")
+                .Must(name => !string.IsNullOrWhiteSpace(name))
+                .WithMessage("Category name cannot be empty or whitespace.");
         }
     }
+
 }

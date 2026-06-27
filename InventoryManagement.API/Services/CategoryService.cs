@@ -14,82 +14,103 @@ namespace InventoryManagement.API.Services
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
+        private readonly ICategoryFactory _factory;
+        private readonly ICategoryRules _rules;
 
-        public CategoryService(AppDbContext db, ServiceHelpers helpers)
+        public CategoryService(AppDbContext db, ServiceHelpers helpers, ICategoryFactory factory, ICategoryRules rules)
         {
             _db = db;
             _helpers = helpers;
+            _factory = factory;
+            _rules = rules;
         }
-        public async Task<Category?> CreateAsync(string name)
+        public async Task<ApiResponse<CategoryReadDTO>> CreateAsync(CategoryCreateDTO dto)
         {
-            if (await CategoryNameExistsAsync(name)) 
-                return null; //Here
+            if (await CategoryNameExistsAsync(dto.Name))
+                return ApiResponse<CategoryReadDTO>.Fail("A category with that name already exists.");
 
-            var category = new Category { Name = name };
+            var category = _factory.Create(dto);
 
             _db.Categories.Add(category);
             await _db.SaveChangesAsync();
 
-            return category;
+            var dtoRead = CategoryMapper.ToReadDTO(category);
+
+            return ApiResponse<CategoryReadDTO>.Ok(dtoRead);
         }
-        public async Task<List<CategoryReadDTO>> GetCategoriesAsync()
+
+        public async Task<ApiResponse<List<CategoryReadDTO>>> GetCategoriesAsync()
         {
-            var results = await _db.Categories.Include(c => c.ProductTypes)
-                .ThenInclude(c => c.Products).ToListAsync();
+            var results = await _db.Categories.ToListAsync();
 
             if (results.Count == 0)
-                return new List<CategoryReadDTO>();
+                return ApiResponse<List<CategoryReadDTO>>.Fail("No categories found.");
 
             var dtoList = results.Select(CategoryMapper.ToReadDTO).ToList();
-            return dtoList;
+
+            return ApiResponse<List<CategoryReadDTO>>.Ok(dtoList);
         }
 
-        public async Task<CategoryReadDTO?> GetCategoryByIdAsync(int id)
+        public async Task<ApiResponse<CategoryReadDTO?>> GetCategoryByIdAsync(int id)
         {
             var result = await _db.Categories.FindAsync(id);
 
             if (result == null) 
-                return null;
+                return ApiResponse<CategoryReadDTO>.Fail("Category not found");
 
-            return CategoryMapper.ToReadDTO(result);
+            var dtoRead = CategoryMapper.ToReadDTO(result);
+
+            return ApiResponse<CategoryReadDTO>.Ok(dtoRead);
         }
 
-        public async Task<Category?> UpdateCategoryAsync(int id, CategoryUpdateDTO dto) //DTO to Entity
+        public async Task<ApiResponse<CategoryReadDTO?>> UpdateCategoryAsync(int id, CategoryUpdateDTO dto) //DTO to Entity
         {
             var updatedCategory = await _db.Categories.FindAsync(id);
+
             if (updatedCategory is null)
             {
-                return null; //Here
+                return ApiResponse<CategoryReadDTO>.Fail("Category not found."); //Here
             }
 
             if (dto.Name is not null)
             {
                 if (await CategoryNameExistsAsync(dto.Name))
-                    return null; //Here
+                    return ApiResponse<CategoryReadDTO>.Fail("A category with that name already exists.");
 
-                updatedCategory.Name = dto.Name;
+                if (dto.Name is not null)
+                {
+                    if (await _db.Categories.AnyAsync(c => c.Name == dto.Name && c.Id != id))
+                        return ApiResponse<CategoryReadDTO>.Fail("A category with that name already exists.");
+
+                    updatedCategory.Name = dto.Name;
+                }
             }
-
 
             await _db.SaveChangesAsync();
 
-            return updatedCategory;
+            var dtoRead = CategoryMapper.ToReadDTO(updatedCategory);
+
+            return ApiResponse<CategoryReadDTO>.Ok(dtoRead);
 
         }
 
-        public async Task<bool> DeleteCategoryAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteCategoryAsync(int id)
         {
             var category = await _db.Categories.FindAsync(id);
-                if (category is null)
-            {
-                return false; //Here False
-            }
 
-                _db.Categories.Remove(category); //Either we don't delete Categories with Products or we Uncategorize the Products
+            if (category == null)
+                return ApiResponse<bool>.Fail("Category not found.");
+
+            if (!await _rules.CanDeleteAsync(id))
+                return ApiResponse<bool>.Fail("Category cannot be deleted because it has product types.");
+
+            _db.Categories.Remove(category);
             await _db.SaveChangesAsync();
 
-            return true;
+            return ApiResponse<bool>.Ok(true);
         }
+
+
         private async Task<bool> CategoryNameExistsAsync(string name)
         {
             return await _db.Categories.AnyAsync(c => c.Name == name);
