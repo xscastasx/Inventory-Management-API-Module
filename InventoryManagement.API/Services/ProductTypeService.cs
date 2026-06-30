@@ -33,13 +33,10 @@ namespace InventoryManagement.API.Services
 
         public async Task<ApiResponse<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
         {
-            if (await _rules.ProductTypeNameExistsAsync(dto.Name)) //Validates name uniqueness
-            {
-                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.EntityNameExists("product type"));
-            }
+            var validation = await _rules.ValidateProductTypeCreationAsync(dto);
 
-            if (!await _helpers.CategoryExistsAsync(dto.CategoryId)) //Validates Category existence
-                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Category"));
+            if (!validation.IsValid)
+                return ApiResponse<ProductTypeReadDTO?>.Fail(validation.Errors);
 
             var productType = _factory.Create(dto);
 

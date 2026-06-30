@@ -17,11 +17,6 @@ namespace InventoryManagement.API.Helpers
             _message = messageCatalog;
         }
 
-        public async Task<bool> CategoryExistsAsync(int id) //Helper to validate the existence of a Category
-        {
-            return await _db.Categories.AnyAsync(c => c.Id == id);
-        }
-
         public AttributeDataType MapToEnum(string type) //
         {
             return type.Trim().ToLower() switch

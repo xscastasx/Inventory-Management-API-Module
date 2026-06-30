@@ -25,8 +25,10 @@ namespace InventoryManagement.API.Services
         }
         public async Task<ApiResponse<CategoryReadDTO>> CreateAsync(CategoryCreateDTO dto)
         {
-            if (await CategoryNameExistsAsync(dto.Name)) //Validates name duplicates
-                return ApiResponse<CategoryReadDTO>.Fail("A category with that name already exists.");
+            var validation = await _rules.ValidateCategoryForCreationAsync(dto); //Validates name duplicates
+
+            if (!validation.IsValid)
+                return ApiResponse<CategoryReadDTO>.Fail(validation.Errors);
 
             var category = _factory.Create(dto);
 
@@ -73,7 +75,7 @@ namespace InventoryManagement.API.Services
 
             if (dto.Name is not null)
             {
-                if (await CategoryNameExistsAsync(dto.Name)) //If the user tries to Update name to an existing name
+                if (await _rules.CategoryNameExistsAsync(dto.Name)) //If the user tries to Update name to an existing name
                     return ApiResponse<CategoryReadDTO?>.Fail("A category with that name already exists.");
 
                     result.Name = dto.Name;
@@ -101,12 +103,6 @@ namespace InventoryManagement.API.Services
             await _db.SaveChangesAsync();
 
             return ApiResponse<bool>.Ok(true);
-        }
-
-
-        private async Task<bool> CategoryNameExistsAsync(string name)
-        {
-            return await _db.Categories.AnyAsync(c => c.Name == name);
         }
     }
 }

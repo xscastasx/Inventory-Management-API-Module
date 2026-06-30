@@ -32,11 +32,10 @@ public class AttributeDefinitionService : IAttributeDefinitionService
     public async Task<ApiResponse<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
     {
 
-        if (!await _helpers.ProductTypeExistsAsync(dto.ProductTypeId)) //Prevents creation for a ProductType that does not exist
-            return ApiResponse<AttributeDefinitionReadDTO?>.Fail(_message.EntityNotExists("product type"));
+        var validation = await _rules.ValidateDefinitionForCreationAsync(dto);
 
-        if (await _rules.AttributeNameExistsAsync(dto.ProductTypeId, dto.Name)) //Handles duplicate names
-            return ApiResponse<AttributeDefinitionReadDTO?>.Fail(_message.EntityNameExists("Attribute definition"));
+        if (!validation.IsValid)
+            return ApiResponse<AttributeDefinitionReadDTO?>.Fail(validation.Errors);
 
         var def = _factory.Create(dto);
 
