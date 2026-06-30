@@ -1,16 +1,13 @@
-﻿using InventoryManagement.API.Interfaces;
-using InventoryManagement.API.Mappers;
+﻿using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.ProductType;
-using InventoryManagement.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    public class ProductTypeController : ControllerBase //This whole controller needs refactoring
+    [Route("product-types")]
+    public class ProductTypeController : ControllerBase
     {
         private readonly IProductTypeService _service;
 
@@ -19,9 +16,13 @@ namespace InventoryManagement.API.Controllers
             _service = service;
         }
 
-        // CREATE
+        /// <summary>
+        /// Endpoint for creating a ProductType
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ProductTypeCreateDTO dto)
+        public async Task<IActionResult> Create(ProductTypeCreateDTO dto)
         {
             var response = await _service.CreateProductTypeAsync(dto);
 
@@ -31,7 +32,10 @@ namespace InventoryManagement.API.Controllers
             return Ok(response);
         }
 
-        // GET ALL
+        /// <summary>
+        /// Endpoint for reading all ProductTypes
+        /// </summary>
+        /// <returns>An ApiResponse(List(ProductTypeReadDTO))</returns>
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -43,7 +47,11 @@ namespace InventoryManagement.API.Controllers
             return Ok(response);
         }
 
-        // GET BY ID
+        /// <summary>
+        /// Endpoint for reading a ProductType bu it's Id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -55,7 +63,12 @@ namespace InventoryManagement.API.Controllers
             return Ok(response);
         }
 
-        // UPDATE
+        /// <summary>
+        /// Endpoint for updating a ProductType
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductTypeUpdateDTO dto)
         {
@@ -67,7 +80,11 @@ namespace InventoryManagement.API.Controllers
             return Ok(response);
         }
 
-        // DELETE
+        /// <summary>
+        /// Endpoint for deleting a ProductType
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns>An ApiResponse(bool)</returns>
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

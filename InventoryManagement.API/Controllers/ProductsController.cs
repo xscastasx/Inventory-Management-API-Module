@@ -1,4 +1,4 @@
-﻿using InventoryManagement.API.Interfaces;
+﻿using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("products")]
     public class ProductController : ControllerBase
     {
         private readonly IProductService _service;
@@ -19,8 +19,10 @@ namespace InventoryManagement.API.Controllers
         }
 
         /// <summary>
-        /// Add product to database
+        /// Endpoint to Create a Product
         /// </summary>
+        /// <param name="dto"></param>
+        /// <returns>ApiResponse(ProductReadDTO)</returns>
         [HttpPost]
         public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
         {
@@ -33,8 +35,10 @@ namespace InventoryManagement.API.Controllers
         }
 
         /// <summary>
-        /// Gets all products with filters, sorting and pagination
+        /// Endpoint for reading Products, either all of them or with filters, also sorts and paginates
         /// </summary>
+        /// <param name="query"></param>
+        /// <returns>ApiResponse(PagedResponse(ProductReadDTO))</returns>
         [HttpGet]
         public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
         {
@@ -48,8 +52,10 @@ namespace InventoryManagement.API.Controllers
         }
 
         /// <summary>
-        /// Gets product by ID
+        /// Endpoint for Reading a Product by its Id
         /// </summary>
+        /// <param name="id"></param>
+        /// <returns>ApiResponse(ProductReadDTO)</returns>
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -63,7 +69,7 @@ namespace InventoryManagement.API.Controllers
         /// Gets a product by a search query
         /// </summary>
         /// <param name="query"></param>
-        /// <returns>A product if it exists, otherwise null</returns>
+        /// <returns>ApiResponse(List(ProducrReadDTO))</returns>
 
         [HttpGet("search")]
         public async Task<IActionResult> SearchAsync([FromQuery] string query)
@@ -73,10 +79,12 @@ namespace InventoryManagement.API.Controllers
 
         }
 
-
         /// <summary>
-        /// Updates product in inventory
+        /// Endpoint for Updating a Product 
         /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns>ApiResponse(ProductReadDTO)</returns>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, ProductUpdateDTO dto) //DTO to Entity
         {
@@ -86,8 +94,10 @@ namespace InventoryManagement.API.Controllers
         }
 
         /// <summary>
-        /// Removes product from inventory
+        /// Endpoint for Deleating a Product
         /// </summary>
+        /// <param name="id"></param>
+        /// <returns>ApiResponse(bool)</returns>
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteById(int id)
         {

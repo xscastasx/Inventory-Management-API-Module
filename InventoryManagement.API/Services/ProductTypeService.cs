@@ -1,11 +1,12 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Models;
-using InventoryManagement.API.Interfaces;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.ProductType;
 using Microsoft.EntityFrameworkCore;
 using InventoryManagement.API.Mappers;
+using InventoryManagement.API.Interfaces.ProductTypes;
+using InventoryManagement.API.Interfaces.AttributeDefinitions;
+using InventoryManagement.API.Interfaces;
 
 namespace InventoryManagement.API.Services
 {
@@ -16,40 +17,45 @@ namespace InventoryManagement.API.Services
         private readonly IProductTypeFactory _factory;
         private readonly IProductTypeRules _rules;
         private readonly IAttributeDefinitionFactory _attributeDefinitionFactory;
+        private readonly IMessageCatalog _message;
 
         public ProductTypeService(AppDbContext db, ServiceHelpers helpers, 
-            IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory)
+            IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory,
+            IMessageCatalog messageCatalog)
         {
             _db = db;
             _helpers = helpers;
             _factory = factory;
             _rules = rules;
             _attributeDefinitionFactory = attributeDefinitionFactory;
+            _message = messageCatalog;
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO>> CreateProductTypeAsync(ProductTypeCreateDTO dto) //DTO to Entity
+        public async Task<ApiResponse<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
         {
-            if (await ProductTypeNameExistsAsync(dto.Name))
+            if (await _rules.ProductTypeNameExistsAsync(dto.Name)) //Validates name uniqueness
             {
-                return ApiResponse<ProductTypeReadDTO>.Fail("A product type with that name already exists."); //Here
+                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.EntityNameExists("product type"));
             }
 
-            if (!await _helpers.CategoryExistsAsync(dto.CategoryId))
-                return ApiResponse<ProductTypeReadDTO>.Fail("Category not found.");
+            if (!await _helpers.CategoryExistsAsync(dto.CategoryId)) //Validates Category existence
+                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Category"));
 
             var productType = _factory.Create(dto);
 
             _db.ProductTypes.Add(productType);
             await _db.SaveChangesAsync();
 
-            var stock = _attributeDefinitionFactory.CreateSystemStock(productType.Id);
+            var stock = _attributeDefinitionFactory.CreateSystemStock(productType.Id); //Creates System Stock Attribute
+            //This will eventually handle all system defined attributes
+
             _db.AttributeDefinitions.Add(stock);
 
             await _db.SaveChangesAsync();
 
-            var dtoRead = ProductTypeMapper.ToReadDTO(productType);
+            var dtoRead = ProductTypeMapper.ToReadDTO(productType); //Maps the ProductType to a ReadDTO
 
-            return ApiResponse<ProductTypeReadDTO>.Ok(dtoRead);
+            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
 
         }
 
@@ -57,40 +63,40 @@ namespace InventoryManagement.API.Services
         {
             var results = await _db.ProductTypes.ToListAsync();
 
-            if (results.Count == 0)
-                return ApiResponse<List<ProductTypeReadDTO>>.Fail("No product types found.");
+            if (results.Count == 0) //Handles the case where no ProducTypes exist
+                return ApiResponse<List<ProductTypeReadDTO>>.Fail(_message.EntityNotExists("product types"));
 
-            var dtoRead = results.Select(ProductTypeMapper.ToReadDTO).ToList();
+            var dtoRead = results.Select(ProductTypeMapper.ToReadDTO).ToList(); //Maps to List<ProductTypeReadDTO>
 
             return ApiResponse<List<ProductTypeReadDTO>>.Ok(dtoRead);
             
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO>> GetProductTypeByIdAsync(int id)
+        public async Task<ApiResponse<ProductTypeReadDTO?>> GetProductTypeByIdAsync(int id)
         {
             var results = await _db.ProductTypes.FirstOrDefaultAsync(pt => pt.Id == id);
 
             if (results == null)
-                return ApiResponse<ProductTypeReadDTO>.Fail("Product type not found.");
+                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Product type"));
 
             var dtoRead = ProductTypeMapper.ToReadDTO(results);
 
-            return ApiResponse<ProductTypeReadDTO>.Ok(dtoRead);
+            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO>> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto) //DTO to Entity
+        public async Task<ApiResponse<ProductTypeReadDTO?>> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto) //DTO to Entity
         {
             var updatedType = await _db.ProductTypes.FindAsync(id);
 
             if (updatedType is null)
             {
-                return ApiResponse<ProductTypeReadDTO>.Fail("Product type not found.");
+                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Product type"));
             }
 
             if (dto.Name is not null)
             {
-                if (await ProductTypeNameExistsAsync(dto.Name))
-                    return ApiResponse<ProductTypeReadDTO>.Fail("A product type with that name already exists.");
+                if (await _rules.ProductTypeNameExistsAsync(dto.Name))
+                    return ApiResponse<ProductTypeReadDTO?>.Fail(_message.EntityNameExists("product type"));
 
                 updatedType.Name = dto.Name;
             }
@@ -99,7 +105,7 @@ namespace InventoryManagement.API.Services
 
             var dtoRead = ProductTypeMapper.ToReadDTO(updatedType);
 
-            return ApiResponse<ProductTypeReadDTO>.Ok(dtoRead);
+            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
 
         }
 
@@ -109,7 +115,7 @@ namespace InventoryManagement.API.Services
 
             if(productType is null)
             {
-                return ApiResponse<bool>.Fail("Product type not found."); //Here False
+                return ApiResponse<bool>.Fail(_message.NotFound("Product type"));
             }
 
             if (await _rules.CanDeleteAsync(id))
@@ -118,12 +124,6 @@ namespace InventoryManagement.API.Services
             await _db.SaveChangesAsync();
 
             return ApiResponse<bool>.Ok(true);
-        }
-
-        private async Task<bool> ProductTypeNameExistsAsync(string name)
-        {
-            return await _db.ProductTypes
-                .AnyAsync(x => x.Name == name);
         }
 
     }

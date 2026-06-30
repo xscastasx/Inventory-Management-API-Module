@@ -1,15 +1,11 @@
 ﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Exceptions;
-using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Rules;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace InventoryManagement.API.Services
 {
@@ -17,28 +13,31 @@ namespace InventoryManagement.API.Services
     {
         private readonly AppDbContext _db;
         private readonly ServiceHelpers _helpers;
-        private readonly IProductFactory _productFactory;
-        private readonly IProductRules _productRules;
+        private readonly IProductFactory _factory;
+        private readonly IProductRules _rules;
         private readonly IProductUpdater _updater;
+        private readonly IMessageCatalog _message;
 
         public ProductService(AppDbContext db, ServiceHelpers helpers, 
-            IProductFactory productFactory, IProductRules productRules, IProductUpdater updater)
+            IProductFactory factory, IProductRules rules, IProductUpdater updater,
+            IMessageCatalog messageCatalog)
         {
             _db = db;
             _helpers = helpers;
-            _productFactory = productFactory;
-            _productRules = productRules;
+            _factory = factory;
+            _rules = rules;
             _updater = updater;
+            _message = messageCatalog;
         }
 
         public async Task<ApiResponse<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto)
         {
-            var validation = await _helpers.ValidateProductForCreationAsync(dto);
+            var validation = await _rules.ValidateProductForCreationAsync(dto); //Runs the validation for a Product creation, see method
 
             if (!validation.IsValid)
-                return ApiResponse<ProductReadDTO>.Fail(validation.Errors);
+                return ApiResponse<ProductReadDTO>.Fail(validation.Errors); //Returns all possible errors
 
-            var product = await _productFactory.CreateAsync(dto);
+            var product = await _factory.CreateAsync(dto);
 
             _db.Products.Add(product);
             await _db.SaveChangesAsync();
@@ -48,19 +47,14 @@ namespace InventoryManagement.API.Services
             return ApiResponse<ProductReadDTO>.Ok(dtoRead);
         }
 
-        public async Task<ApiResponse<ProductReadDTO?>> GetProductByIdAsync(int id)
+        public async Task<ApiResponse<ProductReadDTO?>> GetProductByIdAsync(int id) 
         {
-            var product = await _db.Products
-                .Include(p => p.ProductType)
-                .ThenInclude(pt => pt.Category)
-                .Include(p => p.AttributeValues)
-                .ThenInclude(av => av.AttributeDefinition)
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var result = await _db.Products.FindAsync(id);
 
-            if (product == null)
-                return ApiResponse<ProductReadDTO>.Fail("Product not found.");
+            if (result == null)
+                return ApiResponse<ProductReadDTO?>.Fail(_message.NotFound("Product"));
 
-            return ApiResponse<ProductReadDTO>.Ok(ProductMapper.ToReadDTO(product));
+            return ApiResponse<ProductReadDTO?>.Ok(ProductMapper.ToReadDTO(result));
 
         }
 
@@ -194,7 +188,7 @@ namespace InventoryManagement.API.Services
     .FirstOrDefaultAsync(p => p.Id == id);
 
             if (results == null)
-                return ApiResponse<ProductReadDTO>.Fail("Product not found.");
+                return ApiResponse<ProductReadDTO?>.Fail(_message.NotFound("Product"));
 
             var product = await _updater.ApplyUpdateAsync(results, dto);
 
@@ -202,17 +196,17 @@ namespace InventoryManagement.API.Services
 
             var dtoRead = ProductMapper.ToReadDTO(product);
 
-            return ApiResponse<ProductReadDTO>.Ok(dtoRead);
+            return ApiResponse<ProductReadDTO?>.Ok(dtoRead);
         }
 
         public async Task<ApiResponse<bool>> DeleteProductAsync(int id)
         {
             var product = await _db.Products.FindAsync(id);
             if (product is null)
-                return ApiResponse<bool>.Fail("Product not found."); //Here False
+                return ApiResponse<bool>.Fail(("Product"));
 
-            if (!await _productRules.CanDeleteAsync(id))
-                return ApiResponse<bool>.Fail("Cannot delete products with stock.");
+            if (!await _rules.CanDeleteAsync(id))
+                return ApiResponse<bool>.Fail(_message.HasAssignedValues("Product"));
 
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
@@ -225,7 +219,7 @@ namespace InventoryManagement.API.Services
             var q = query.ToLower();
 
             if (string.IsNullOrWhiteSpace(query))
-                return ApiResponse<List<ProductReadDTO>>.Fail("Query cannot be empty.");
+                return ApiResponse<List<ProductReadDTO>>.Fail(_message.EmptyString("Query"));
 
             var results = await _db.Products.Include(p => p.ProductType)
                 .ThenInclude(pt => pt.Category)
@@ -236,7 +230,7 @@ namespace InventoryManagement.API.Services
                 .ToListAsync();
 
             if (results.Count == 0)
-                return ApiResponse<List<ProductReadDTO>>.Fail("No products match your search.");
+                return ApiResponse<List<ProductReadDTO>>.Fail(_message.NoResults("products"));
 
             var dtoList = results.Select(ProductMapper.ToReadDTO).ToList();
 

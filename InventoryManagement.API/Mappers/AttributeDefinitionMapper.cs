@@ -10,7 +10,7 @@ namespace InventoryManagement.API.Mappers
     {
         public static AttributeDefinitionReadDTO ToReadDTO(AttributeDefinition definition)
         {
-            return new AttributeDefinitionReadDTO
+            return new AttributeDefinitionReadDTO //Maps to a ReadDTO
             {
                 Id = definition.Id,
                 Name = definition.Name,
@@ -21,7 +21,7 @@ namespace InventoryManagement.API.Mappers
 
         public static List<AttributeDefinitionReadDTO> ToReadDTOList(IEnumerable<AttributeDefinition> models)
         {
-            return models?
+            return models
                 .Select(ToReadDTO)
                 .ToList();
         }

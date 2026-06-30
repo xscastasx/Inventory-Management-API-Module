@@ -1,5 +1,5 @@
 ﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.ProductTypes;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Rules
@@ -13,34 +13,34 @@ namespace InventoryManagement.API.Rules
             _db = db;
         }
 
-        public async Task<bool> CanDeleteAsync(int productTypeId)
+        public async Task<bool> CanDeleteAsync(int productTypeId) //Returns true if the ProductType has no Products, allowing delete
         {
-            // 1. Cannot delete if it has products
             if (await ProductTypeHasProducts(productTypeId))
-                return false;
-
-            // 2. Cannot delete if any product has stock
-            if (await ProductTypeHasProductsWithStock(productTypeId))
                 return false;
 
             return true;
         }
 
-        private async Task<bool> ProductTypeHasProducts(int productTypeId)
+        private async Task<bool> ProductTypeHasProducts(int productTypeId) //Returns true if the ProductType has Products
         {
             return await _db.Products
                 .AnyAsync(p => p.ProductTypeId == productTypeId);
         }
 
-        private async Task<bool> ProductTypeHasProductsWithStock(int productTypeId)
+        public async Task<bool> ProductTypeExistsAsync(int id) //Helper to validate the existence of a ProductType
         {
-            return await _db.AttributeValues
-                .AnyAsync(av =>
-                    av.AttributeDefinition.Name == "Stock" &&
-                    av.Product.ProductTypeId == productTypeId &&
-                    av.Value != null &&
-                    av.Value != "" &&
-                    Convert.ToInt32(av.Value) > 0);
+            return await _db.ProductTypes.AnyAsync(t => t.Id == id);
+        }
+        public async Task<bool> ProductTypeNameExistsAsync(string name)
+        {
+            return await _db.ProductTypes
+                .AnyAsync(x => x.Name == name);
+        }
+        public async Task<bool> ProductTypeHasDefinitionsAsync(int id) //Helper to validate if a ProductType has any AttributeDefinition assigned
+        {
+            return await _db.ProductTypes
+                .Where(pt => pt.Id == id)
+                .AnyAsync(pt => pt.AttributeDefinitions.Any());
         }
     }
 

@@ -1,5 +1,5 @@
 ﻿using InventoryManagement.API.Helpers;
-using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 

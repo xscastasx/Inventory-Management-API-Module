@@ -5,7 +5,7 @@ public class AttributeValue
     public int Id { get; set; } //Primary Ket
 
     public int ProductId { get; set; } //Foreign Key
-    public Product Product { get; set; }
+    public Product Product { get; set; } //Value belong to a Product
 
     public int AttributeDefinitionId { get; set; } //Foreign Key
     public AttributeDefinition AttributeDefinition { get; set; }

@@ -3,7 +3,13 @@ using InventoryManagement.API.Data;
 using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.AttributeDefinitions;
+using InventoryManagement.API.Interfaces.AttributeValues;
+using InventoryManagement.API.Interfaces.Categories;
+using InventoryManagement.API.Interfaces.Products;
+using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Middleware;
+using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Rules;
 using InventoryManagement.API.Services;
 using InventoryManagement.API.Updaters;
@@ -23,7 +29,7 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Register ALL validators in the assembly
-builder.Services.AddValidatorsFromAssemblyContaining<ProductCreateDTOValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<ProductCreateDTOValidator>(); //FluenValidation registration
 
 
 builder.Services.AddCors(options =>
@@ -35,9 +41,11 @@ builder.Services.AddCors(options =>
 
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //PostgreSQL DB Registration
 
-builder.Services.AddScoped<ICategoryRules, CategoryRules>();
+builder.Services.AddSingleton<IMessageCatalog, MessageCatalog>();
+
+builder.Services.AddScoped<ICategoryRules, CategoryRules>(); 
 builder.Services.AddScoped<IProductTypeRules, ProductTypeRules>();
 builder.Services.AddScoped<IProductRules, ProductRules>();
 builder.Services.AddScoped<IAttributeDefinitionRules, AttributeDefinitionRules>();

@@ -2,10 +2,10 @@
 
 public class Category
 {
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
+    public int Id { get; set; } //Mandatory for the Database
+    public string Name { get; set; } = string.Empty; //The name of the category
 
-    public List<ProductType> ProductTypes { get; set; } = new();
+    public List<ProductType> ProductTypes { get; set; } = new(); //Links many ProductTypes to the Category
 
     public List<Product> Products => ProductTypes //Optional but helpful
     .SelectMany(pt => pt.Products)

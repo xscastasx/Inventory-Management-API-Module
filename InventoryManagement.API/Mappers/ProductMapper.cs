@@ -7,7 +7,7 @@ namespace InventoryManagement.API.Mappers
 {
     public static class ProductMapper
     {
-        public static ProductReadDTO ToReadDTO(Product p)
+        public static ProductReadDTO ToReadDTO(Product p) //Maps from entity to DTO for Controller
         {
             return new ProductReadDTO
             {
@@ -22,7 +22,7 @@ namespace InventoryManagement.API.Mappers
             };
         }
 
-        private static AttributeReadDTO MapAttributeValue(AttributeValue av)
+        private static AttributeReadDTO MapAttributeValue(AttributeValue av) //Needed to map Values into the ProductReadDTO
         {
             var def = av.AttributeDefinition;
 

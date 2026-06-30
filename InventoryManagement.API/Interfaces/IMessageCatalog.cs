@@ -1,0 +1,18 @@
+﻿namespace InventoryManagement.API.Interfaces
+{
+    public interface IMessageCatalog
+    {
+        string EntityNotExists(string entity);
+        string EntityNameExists(string entity);
+        string NotFound(string entity);
+        string SystemCannotDelete(string entity);
+        string SystemCannotChange(string entity);
+        string HasAssignedValues(string entity);
+        string NoEntityWithEntity(string entityA, string entityB);
+        string EntityWithEntityName(string entityA, string entityB);
+        string EntityWithNoEntity(string entityA, string entityB);
+        string EmptyString(string entity);
+        string NoResults(string entity);
+    }
+}
+

@@ -6,10 +6,10 @@ namespace InventoryManagement.API.Models.Domain
     {
         public int Id { get; set; } //Primary Key
         public string Name { get; set; } = string.Empty; //Required and Unique
-        public int CategoryId { get; set; }
-        public Category Category { get; set; }
+        public int CategoryId { get; set; } //Foreign key that links to a CategoryId
+        public Category Category { get; set; } //A ProductType belongs to a Category
 
-        public List<AttributeDefinition> AttributeDefinitions { get; set; } = new(); 
-        public List<Product> Products { get; set; } = new();
+        public List<AttributeDefinition> AttributeDefinitions { get; set; } = new(); //A ProductType can have many AttDefinitions
+        public List<Product> Products { get; set; } = new(); //A ProductType can have many Products
     }
 }

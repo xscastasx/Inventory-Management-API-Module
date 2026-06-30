@@ -1,7 +1,7 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
-using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;

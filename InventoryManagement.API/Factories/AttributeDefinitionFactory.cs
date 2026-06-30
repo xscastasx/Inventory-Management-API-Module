@@ -1,5 +1,5 @@
 ﻿using InventoryManagement.API.Helpers;
-using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 
@@ -13,7 +13,7 @@ namespace InventoryManagement.API.Factory
         {
             _helper = helper;
         }
-        public AttributeDefinition Create(AttributeDefinitionCreateDTO dTO)
+        public AttributeDefinition Create(AttributeDefinitionCreateDTO dTO) //This method is for User-Created Attributes
         {
             return new AttributeDefinition
             {
@@ -27,7 +27,7 @@ namespace InventoryManagement.API.Factory
                 Unit = dTO.Unit,
             };
         }
-        public AttributeDefinition CreateSystemStock(int productTypeId)
+        public AttributeDefinition CreateSystemStock(int productTypeId) //For now this is only for System-Defined Attribute Stock
         {
             return new AttributeDefinition
             {
