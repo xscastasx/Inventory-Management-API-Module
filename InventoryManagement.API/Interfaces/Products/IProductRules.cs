@@ -7,5 +7,6 @@ namespace InventoryManagement.API.Interfaces.Products
     {
         Task<bool> CanDeleteAsync(int id);
         Task<ValidationResult> ValidateProductForCreationAsync(ProductCreateDTO dto);
+        Task<bool> ProductNameExistsAsync(string name);
     }
 }

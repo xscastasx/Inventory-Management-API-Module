@@ -52,7 +52,7 @@ namespace InventoryManagement.API.Rules
 
         }
 
-        private async Task<bool> ProductNameExistsAsync(string name) //Helper to validate if a Product with a given name exists
+        public async Task<bool> ProductNameExistsAsync(string name) //Helper to validate if a Product with a given name exists
         {
             return await _db.Products.AnyAsync(p => p.Name == name);
         }

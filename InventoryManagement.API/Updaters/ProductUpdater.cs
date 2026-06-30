@@ -12,11 +12,13 @@ namespace InventoryManagement.API.Updaters
     {
         private readonly ServiceHelpers _helpers;
         private readonly IAttributeValueBuilder _builder;
+        private readonly IProductRules _rules;
 
-        public ProductUpdater(ServiceHelpers helpers, IAttributeValueBuilder builder)
+        public ProductUpdater(ServiceHelpers helpers, IAttributeValueBuilder builder, IProductRules rules)
         {
             _builder = builder;
             _helpers = helpers;
+            _rules = rules;
         }
 
         public async Task<Product> ApplyUpdateAsync(Product product, ProductUpdateDTO dto)
@@ -24,13 +26,13 @@ namespace InventoryManagement.API.Updaters
             // Update name
             if (dto.Name is not null)
             {
-                if (await _helpers.ProductNameExistsAsync(dto.Name))
+                if (await _rules.ProductNameExistsAsync(dto.Name))
                     throw new ConflictException("A product with that name already exists.");
 
                 product.Name = dto.Name;
             }
 
-            // Update attributes
+            // Update attributes DON'T LOOK AT THIS ONE, I'M THINKING ABOUT PUTTING THIS IN IT'S OWN UPDATER
             if (dto.attributeValues is not null)
             {
                 foreach (var incoming in dto.attributeValues)

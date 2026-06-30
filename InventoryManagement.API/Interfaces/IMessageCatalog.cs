@@ -7,12 +7,15 @@
         string NotFound(string entity);
         string SystemCannotDelete(string entity);
         string SystemCannotChange(string entity);
-        string HasAssignedValues(string entity);
+        string HasAssignedValues(string entityA, string entityB);
         string NoEntityWithEntity(string entityA, string entityB);
         string EntityWithEntityName(string entityA, string entityB);
         string EntityWithNoEntity(string entityA, string entityB);
         string EmptyString(string entity);
         string NoResults(string entity);
+
+        string InvalidIds(string entity, IEnumerable<int> ids);
+        string MissingRequiredAttributes(IEnumerable<string> names);
     }
 }
 

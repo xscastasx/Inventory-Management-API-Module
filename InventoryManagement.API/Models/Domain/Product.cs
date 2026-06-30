@@ -1,12 +1,13 @@
-﻿using InventoryManagement.API.Models;
+﻿using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Models;
 using System;
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class Product
+    public class Product : IEntityWithName
     {
         public int Id { get; set; } //Primary Key
-        public string Name { get; set; } = string.Empty; //Required and Unique
+        public string Name { get; internal set; } = string.Empty; //Required and Unique
 
         public int ProductTypeId { get; set; } //Foreign Key
         public ProductType? ProductType { get; set; }

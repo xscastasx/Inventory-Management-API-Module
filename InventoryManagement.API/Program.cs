@@ -1,5 +1,6 @@
 using FluentValidation;
 using InventoryManagement.API.Data;
+using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
@@ -9,7 +10,10 @@ using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Middleware;
+using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
+using InventoryManagement.API.Models.DTOs.Categories;
 using InventoryManagement.API.Rules;
 using InventoryManagement.API.Services;
 using InventoryManagement.API.Updaters;
@@ -45,10 +49,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSingleton<IMessageCatalog, MessageCatalog>();
 
+builder.Services.AddScoped<IValidator<CategoryUpdateDTO>, CategoryUpdateDTOValidator>();
+builder.Services.AddScoped<IValidator<ProductUpdateDTO>, ProductUpdateDTOValidator>();
+builder.Services.AddScoped<IValidator<AttributeDefinitionUpdateDTO>, AttributeDefinitionUpdateDTOValidator>();
+
 builder.Services.AddScoped<ICategoryRules, CategoryRules>(); 
 builder.Services.AddScoped<IProductTypeRules, ProductTypeRules>();
 builder.Services.AddScoped<IProductRules, ProductRules>();
 builder.Services.AddScoped<IAttributeDefinitionRules, AttributeDefinitionRules>();
+builder.Services.AddScoped<IAttributeValueRules, AttributeValueRules>();
 
 builder.Services.AddScoped<IAttributeValueBuilder, AttributeValueBuilder>();
 builder.Services.AddScoped<IProductFactory, ProductFactory>();
@@ -58,6 +67,7 @@ builder.Services.AddScoped<IAttributeDefinitionFactory, AttributeDefinitionFacto
 
 builder.Services.AddScoped<IAttributeDefinitionUpdater, AttributeDefinitionUpdater>();
 builder.Services.AddScoped<IProductUpdater, ProductUpdater>();
+builder.Services.AddScoped<ICategoryUpdater, CategoryUpdater>();
 
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();

@@ -1,11 +1,12 @@
-﻿using System.Diagnostics.Contracts;
+﻿using InventoryManagement.API.Interfaces;
+using System.Diagnostics.Contracts;
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class ProductType
+    public class ProductType : IEntityWithName
     {
         public int Id { get; set; } //Primary Key
-        public string Name { get; set; } = string.Empty; //Required and Unique
+        public string Name { get; internal set; } = string.Empty; //Required and Unique
         public int CategoryId { get; set; } //Foreign key that links to a CategoryId
         public Category Category { get; set; } //A ProductType belongs to a Category
 

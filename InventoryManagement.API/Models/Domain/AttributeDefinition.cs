@@ -1,9 +1,11 @@
-﻿namespace InventoryManagement.API.Models.Domain
+﻿using InventoryManagement.API.Interfaces;
+
+namespace InventoryManagement.API.Models.Domain
 {
-    public class AttributeDefinition
+    public class AttributeDefinition : IEntityWithName
     {
         public int Id { get; set; }
-        public string Name { get; set; } = string.Empty; //Name is required
+        public string Name { get; internal set; } = string.Empty; //Name is required
         public AttributeDataType DataType { get; set; } //Enum 
         public bool IsSystem { get; set; } //For System-Defined Attributes
         public bool IsEditable { get; set; } 

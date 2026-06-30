@@ -1,15 +1,21 @@
 ﻿using FluentValidation;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.DTOs.Categories;
 namespace InventoryManagement.API.Validators
 {
     public class CategoryUpdateDTOValidator : AbstractValidator<CategoryUpdateDTO>
     {
-        public CategoryUpdateDTOValidator()
+        private readonly IMessageCatalog _message;
+        public CategoryUpdateDTOValidator(IMessageCatalog messageCatalog)
         {
-            RuleFor(x => x.Name)
-            .NotEmpty()
-            .When(x => x.Name is not null)
-            .WithMessage("Name cannot be empty.");
+            _message = messageCatalog;
+
+            When(x => x.Name is not null, () =>
+            {
+                RuleFor(x => x.Name)
+                    .NotEmpty().WithErrorCode("Category.Name.Empty")
+                    .WithMessage(_message.EmptyString("Category"));
+            });
         }
     }
 }

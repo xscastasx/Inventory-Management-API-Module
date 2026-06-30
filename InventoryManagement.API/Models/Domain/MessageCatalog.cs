@@ -19,8 +19,8 @@ namespace InventoryManagement.API.Models.Domain
         public string SystemCannotChange(string entity) =>
         $"This {entity} cannot be changed becautse it is a system {entity}.";
 
-        public string HasAssignedValues(string entity) =>
-        $"{entity} cannot be deleted because it has assigned values.";
+        public string HasAssignedValues(string entityA, string entityB) =>
+        $"{entityA} cannot be deleted because it has {entityB}.";
 
         public string NoEntityWithEntity(string entityA, string entityB) =>
         $"No {entityA} with that {entityB} found.";
@@ -34,5 +34,12 @@ namespace InventoryManagement.API.Models.Domain
             $"{entity} cannot be empty";
         public string NoResults(string entity) =>
             $"No {entity} match your search";
+
+        public string InvalidIds(string entity, IEnumerable<int> ids)
+    => $"Invalid {entity} IDs: {string.Join(", ", ids)}";
+
+        public string MissingRequiredAttributes(IEnumerable<string> names)
+            => $"Missing required attributes: {string.Join(", ", names)}";
+
     }
 }

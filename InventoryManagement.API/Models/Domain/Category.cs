@@ -1,9 +1,10 @@
-﻿using InventoryManagement.API.Models.Domain;
+﻿using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Models.Domain;
 
-public class Category
+public class Category : IEntityWithName
 {
     public int Id { get; set; } //Mandatory for the Database
-    public string Name { get; set; } = string.Empty; //The name of the category
+    public string Name { get; internal set; } = string.Empty; //The name of the category
 
     public List<ProductType> ProductTypes { get; set; } = new(); //Links many ProductTypes to the Category
 
