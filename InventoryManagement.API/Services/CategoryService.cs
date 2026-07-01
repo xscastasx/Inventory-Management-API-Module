@@ -6,10 +6,8 @@ using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Categories;
-using InventoryManagement.API.Updaters;
 using InventoryManagement.API.Validators;
 using Microsoft.EntityFrameworkCore;
-using System.Runtime.InteropServices;
 
 namespace InventoryManagement.API.Services
 {

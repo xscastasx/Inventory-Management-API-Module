@@ -7,6 +7,7 @@ using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Models.Domain;
 
 namespace InventoryManagement.API.Services
 {
@@ -18,10 +19,12 @@ namespace InventoryManagement.API.Services
         private readonly IProductTypeRules _rules;
         private readonly IAttributeDefinitionFactory _attributeDefinitionFactory;
         private readonly IMessageCatalog _message;
+        private readonly ProductTypeCreateDTOValidator _validator;
+        private readonly IProductTypeUpdater _updater;
 
         public ProductTypeService(AppDbContext db, ServiceHelpers helpers, 
             IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory,
-            IMessageCatalog messageCatalog)
+            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater)
         {
             _db = db;
             _helpers = helpers;
@@ -29,14 +32,21 @@ namespace InventoryManagement.API.Services
             _rules = rules;
             _attributeDefinitionFactory = attributeDefinitionFactory;
             _message = messageCatalog;
+            _validator = validator;
+            _updater = updater;
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
+        public async Task<Result<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
         {
-            var validation = await _rules.ValidateProductTypeCreationAsync(dto);
+            var validation = await _validator.ValidateAsync(dto);
 
             if (!validation.IsValid)
-                return ApiResponse<ProductTypeReadDTO?>.Fail(validation.Errors);
+            {
+                var errors = validation.Errors
+            .Select(f => Error.Validation(f.ErrorCode, f.ErrorMessage))
+            .ToList();
+                return Result<ProductTypeReadDTO?>.Failure(errors);
+            }
 
             var productType = _factory.Create(dto);
 
@@ -52,75 +62,78 @@ namespace InventoryManagement.API.Services
 
             var dtoRead = ProductTypeMapper.ToReadDTO(productType); //Maps the ProductType to a ReadDTO
 
-            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
+            return Result<ProductTypeReadDTO?>.Success(dtoRead);
 
         }
 
-        public async Task<ApiResponse<List<ProductTypeReadDTO>>> GetAllProductTypesAsync()
+        public async Task<Result<List<ProductTypeReadDTO>>> GetAllProductTypesAsync()
         {
             var results = await _db.ProductTypes.ToListAsync();
 
-            if (results.Count == 0) //Handles the case where no ProducTypes exist
-                return ApiResponse<List<ProductTypeReadDTO>>.Fail(_message.EntityNotExists("product types"));
-
             var dtoRead = results.Select(ProductTypeMapper.ToReadDTO).ToList(); //Maps to List<ProductTypeReadDTO>
 
-            return ApiResponse<List<ProductTypeReadDTO>>.Ok(dtoRead);
+            return Result<List<ProductTypeReadDTO>>.Success(dtoRead);
             
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO?>> GetProductTypeByIdAsync(int id)
+        public async Task<Result<ProductTypeReadDTO?>> GetProductTypeByIdAsync(int id)
         {
-            var results = await _db.ProductTypes.FirstOrDefaultAsync(pt => pt.Id == id);
+            var results = await _db.ProductTypes.FindAsync(id);
 
             if (results == null)
-                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Product type"));
-
+            {
+                var error = Error.NotFound("ProductType.NotFound", _message.NotFound("Product type"));
+                return Result<ProductTypeReadDTO?>.Failure(new List<Error> { error });
+            }
             var dtoRead = ProductTypeMapper.ToReadDTO(results);
 
-            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
+            return Result<ProductTypeReadDTO?>.Success(dtoRead);
         }
 
-        public async Task<ApiResponse<ProductTypeReadDTO?>> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto) //DTO to Entity
+        public async Task<Result<ProductTypeReadDTO?>> UpdateProductTypeAsync(int id, ProductTypeUpdateDTO dto) //DTO to Entity
         {
-            var updatedType = await _db.ProductTypes.FindAsync(id);
+            var entity = await _db.ProductTypes.FindAsync(id);
 
-            if (updatedType is null)
+            if (entity == null)
             {
-                return ApiResponse<ProductTypeReadDTO?>.Fail(_message.NotFound("Product type"));
+                var error = Error.NotFound("ProductType.NotFound", _message.NotFound("Product type"));
+                return Result<ProductTypeReadDTO?>.Failure(new List<Error> { error });
             }
-
-            if (dto.Name is not null)
-            {
-                if (await _rules.ProductTypeNameExistsAsync(dto.Name))
-                    return ApiResponse<ProductTypeReadDTO?>.Fail(_message.EntityNameExists("product type"));
-
-                updatedType.Name = dto.Name;
-            }
+            
+            var updateResult = await _updater.ApplyUpdatesAsync(entity, dto);
+            if (!updateResult.IsSuccess)
+                return Result<ProductTypeReadDTO?>.Failure(updateResult.Errors);
 
             await _db.SaveChangesAsync();
 
-            var dtoRead = ProductTypeMapper.ToReadDTO(updatedType);
+            var dtoRead = ProductTypeMapper.ToReadDTO(entity);
 
-            return ApiResponse<ProductTypeReadDTO?>.Ok(dtoRead);
+            return Result<ProductTypeReadDTO?>.Success(dtoRead);
 
         }
 
-        public async Task<ApiResponse<bool>> DeleteProductTypeAsync(int id)
+        public async Task<Result<bool>> DeleteProductTypeAsync(int id)
         {
-            var productType = await _db.ProductTypes.FindAsync(id);
+            var entity = await _db.ProductTypes.FindAsync(id);
 
-            if(productType is null)
+            if (entity == null)
             {
-                return ApiResponse<bool>.Fail(_message.NotFound("Product type"));
+                var error = Error.NotFound("ProductType.NotFound", _message.NotFound("ProductType"));
+                return Result<bool>.Failure(new List<Error> { error });
             }
 
-            if (await _rules.CanDeleteAsync(id))
-                _db.ProductTypes.Remove(productType);
+            if (!await _rules.CanDeleteAsync(id))
+            {
+                var error = Error.Conflict("ProductType.DeleteNotAllowed",
+                    _message.HasAssignedValues("Product type", "products"));
+                return Result<bool>.Failure(new List<Error> { error });
+            }
 
+
+            _db.ProductTypes.Remove(entity);
             await _db.SaveChangesAsync();
 
-            return ApiResponse<bool>.Ok(true);
+            return Result<bool>.Success(true);
         }
 
     }

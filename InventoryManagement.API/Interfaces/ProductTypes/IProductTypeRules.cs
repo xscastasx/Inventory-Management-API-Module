@@ -8,8 +8,6 @@ namespace InventoryManagement.API.Interfaces.ProductTypes
         Task<bool> CanDeleteAsync(int id); //Rule for allowing ProductType delete
 
         Task<bool> ProductTypeExistsAsync(int productTypeId);
-        Task<bool> ProductTypeNameExistsAsync(string name);
         Task<bool> ProductTypeHasDefinitionsAsync(int id);
-        Task<ValidationResult> ValidateProductTypeCreationAsync(ProductTypeCreateDTO dTO);
      }
 }

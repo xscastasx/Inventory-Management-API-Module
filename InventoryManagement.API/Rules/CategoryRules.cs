@@ -18,19 +18,6 @@ namespace InventoryManagement.API.Rules
             _message = messageCatalog;
         }
 
-        public async Task<ValidationResult> ValidateCategoryForCreationAsync(CategoryCreateDTO dTO)
-        {
-            var result = new ValidationResult();
-
-            var nameExists = await CategoryNameExistsAsync(dTO.Name);
-
-            if (nameExists)
-                result.Errors.Add(_message.EntityNameExists("Category"));
-
-            result.IsValid = result.Errors.Count == 0;
-                return result;
-        }
-
         public async Task<bool> CategoryNameExistsAsync(string name)
         {
             return await _db.Categories.AnyAsync(c => c.Name == name);

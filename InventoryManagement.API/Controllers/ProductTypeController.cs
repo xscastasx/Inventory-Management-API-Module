@@ -1,4 +1,5 @@
-﻿using InventoryManagement.API.Interfaces.ProductTypes;
+﻿using InventoryManagement.API.Extensions;
+using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.DTOs.ProductType;
 using Microsoft.AspNetCore.Mvc;
@@ -20,47 +21,47 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for creating a ProductType
         /// </summary>
         /// <param name="dto"></param>
-        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
+        /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpPost]
         public async Task<IActionResult> Create(ProductTypeCreateDTO dto)
         {
-            var response = await _service.CreateProductTypeAsync(dto);
+            var result = await _service.CreateProductTypeAsync(dto); //Variable of type ApiResponse<CategoryReadDTO>
 
-            if (!response.Success)
-                return BadRequest(response);
+            if (result.IsSuccess)
+            {
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = result.Value.Id },
+                    result.Value
+                );
+            }
 
-            return Ok(response);
+            return result.ToActionResult();
         }
 
         /// <summary>
         /// Endpoint for reading all ProductTypes
         /// </summary>
-        /// <returns>An ApiResponse(List(ProductTypeReadDTO))</returns>
+        /// <returns>A Result(List(ProductTypeReadDTO))</returns>
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var response = await _service.GetAllProductTypesAsync();
+            var result = await _service.GetAllProductTypesAsync();
 
-            if (!response.Success)
-                return BadRequest(response);
-
-            return Ok(response);
+            return result.ToActionResult();
         }
 
         /// <summary>
         /// Endpoint for reading a ProductType bu it's Id
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
+        /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var response = await _service.GetProductTypeByIdAsync(id);
+            var result = await _service.GetProductTypeByIdAsync(id);
 
-            if (!response.Success)
-                return BadRequest(response);
-
-            return Ok(response);
+            return result.ToActionResult();
         }
 
         /// <summary>
@@ -68,32 +69,26 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <param name="dto"></param>
-        /// <returns>An ApiResponse(ProductTypeReadDTO)</returns>
+        /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductTypeUpdateDTO dto)
         {
-            var response = await _service.GetAllProductTypesAsync();
+            var result = await _service.GetAllProductTypesAsync();
 
-            if (!response.Success)
-                return BadRequest(response);
-
-            return Ok(response);
+            return result.ToActionResult();
         }
 
         /// <summary>
         /// Endpoint for deleting a ProductType
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>An ApiResponse(bool)</returns>
+        /// <returns>A Result(bool)</returns>
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var response = await _service.GetAllProductTypesAsync();
+            var result = await _service.GetAllProductTypesAsync();
 
-            if (!response.Success)
-                return BadRequest(response);
-
-            return Ok(response);
+            return result.ToActionResult();
         }
     }
 }

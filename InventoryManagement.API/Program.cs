@@ -68,6 +68,7 @@ builder.Services.AddScoped<IAttributeDefinitionFactory, AttributeDefinitionFacto
 builder.Services.AddScoped<IAttributeDefinitionUpdater, AttributeDefinitionUpdater>();
 builder.Services.AddScoped<IProductUpdater, ProductUpdater>();
 builder.Services.AddScoped<ICategoryUpdater, CategoryUpdater>();
+builder.Services.AddScoped<IProductTypeUpdater, ProductTypeUpdater>();
 
 builder.Services.AddScoped<ServiceHelpers>();
 builder.Services.AddScoped<IProductService, ProductService>();

@@ -1,10 +1,12 @@
-﻿using InventoryManagement.API.Data;
+﻿using FluentValidation;
+using InventoryManagement.API.Data;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 
 namespace InventoryManagement.API.Rules
 {
@@ -13,30 +15,15 @@ namespace InventoryManagement.API.Rules
         private readonly AppDbContext _db;
         private readonly ICategoryRules _categoryRules;
         private readonly IMessageCatalog _message;
+        private readonly ProductTypeCreateDTOValidator _validator;
 
-        public ProductTypeRules(AppDbContext db, ICategoryRules categoryRules, IMessageCatalog messageCatalog)
+        public ProductTypeRules(AppDbContext db, ICategoryRules categoryRules, IMessageCatalog messageCatalog,
+            ProductTypeCreateDTOValidator validator)
         {
             _db = db;
             _categoryRules = categoryRules;
             _message = messageCatalog;
-        }
-
-        public async Task<ValidationResult> ValidateProductTypeCreationAsync(ProductTypeCreateDTO dTO)
-        {
-            var result = new ValidationResult();
-
-            var nameExists = await ProductTypeNameExistsAsync(dTO.Name);
-            var categoryExists = await _categoryRules.CategoryExistsAsync(dTO.CategoryId);
-
-            if (nameExists)
-                result.Errors.Add(_message.EntityNameExists("Category"));
-
-            if (!categoryExists)
-                result.Errors.Add(_message.EntityNotExists("category"));
-
-            result.IsValid = result.Errors.Count == 0;
-
-            return result;
+            _validator = validator;
         }
 
         public async Task<bool> CanDeleteAsync(int productTypeId) //Returns true if the ProductType has no Products, allowing delete
@@ -53,11 +40,11 @@ namespace InventoryManagement.API.Rules
                 .AnyAsync(p => p.ProductTypeId == productTypeId);
         }
 
-        public async Task<bool> ProductTypeExistsAsync(int id) //Helper to validate the existence of a ProductType
+        public async Task<bool> ProductTypeValidatoionAsync(int id) //Helper to validate the existence of a ProductType
         {
             return await _db.ProductTypes.AnyAsync(t => t.Id == id);
         }
-        public async Task<bool> ProductTypeNameExistsAsync(string name)
+        public async Task<bool> ProductTypeNameValidatoionAsync(string name)
         {
             return await _db.ProductTypes
                 .AnyAsync(x => x.Name == name);
@@ -67,6 +54,11 @@ namespace InventoryManagement.API.Rules
             return await _db.ProductTypes
                 .Where(pt => pt.Id == id)
                 .AnyAsync(pt => pt.AttributeDefinitions.Any());
+        }
+
+        public async Task<bool> ProductTypeExistsAsync(int id) //Helper to validate the existence of a Category
+        {
+            return await _db.ProductTypes.AnyAsync(c => c.Id == id);
         }
     }
 
