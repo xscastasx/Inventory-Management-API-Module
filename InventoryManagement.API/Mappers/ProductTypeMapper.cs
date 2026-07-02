@@ -12,6 +12,7 @@ namespace InventoryManagement.API.Mappers
             {
                 Id = type.Id,
                 Name = type.Name,
+                Category = type.Category.Name,
                 Attributes = type.AttributeDefinitions
                     .Select(a => new AttributeDefinitionReadDTO
                     {

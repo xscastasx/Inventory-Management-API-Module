@@ -41,5 +41,7 @@ namespace InventoryManagement.API.Models.Domain
         public string MissingRequiredAttributes(IEnumerable<string> names)
             => $"Missing required attributes: {string.Join(", ", names)}";
 
+        public string InvalidEnum(string entity) =>
+            $"Invalid {entity} type";
     }
 }

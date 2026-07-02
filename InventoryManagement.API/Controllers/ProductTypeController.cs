@@ -73,7 +73,7 @@ namespace InventoryManagement.API.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductTypeUpdateDTO dto)
         {
-            var result = await _service.GetAllProductTypesAsync();
+            var result = await _service.UpdateProductTypeAsync(id, dto);
 
             return result.ToActionResult();
         }
@@ -86,7 +86,7 @@ namespace InventoryManagement.API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _service.GetAllProductTypesAsync();
+            var result = await _service.DeleteProductTypeAsync(id);
 
             return result.ToActionResult();
         }

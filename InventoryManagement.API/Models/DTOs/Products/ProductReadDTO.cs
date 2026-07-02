@@ -9,7 +9,6 @@ namespace InventoryManagement.API.Models
         public string ProductType { get; set; } = string.Empty;
         public List<AttributeReadDTO> Attributes { get; set; } = new();
 
-        public string Category{ get; set; } = string.Empty;
     }
 
 }

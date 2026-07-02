@@ -3,7 +3,7 @@ using InventoryManagement.API.Data;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Models.DTOs.Categories;
-using InventoryManagement.API.Validators;
+
 
 namespace InventoryManagement.API.Updaters
 {

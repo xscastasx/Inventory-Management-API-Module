@@ -14,6 +14,7 @@ namespace InventoryManagement.API.Mappers
             {
                 Id = definition.Id,
                 Name = definition.Name,
+                ProductType = definition.ProductType.Name,
                 DataType = definition.DataType.ToString(), // enum → string
                 IsRequired = definition.IsRequired,
             };

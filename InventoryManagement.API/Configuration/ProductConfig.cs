@@ -15,6 +15,7 @@ namespace InventoryManagement.API.Configuration
             builder.HasOne(p => p.ProductType)
                    .WithMany(pt => pt.Products)
                    .HasForeignKey(p => p.ProductTypeId)
+                   .IsRequired()
                    .OnDelete(DeleteBehavior.Restrict);
         }
     }

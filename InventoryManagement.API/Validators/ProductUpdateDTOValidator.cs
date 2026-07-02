@@ -1,13 +1,19 @@
 ﻿using FluentValidation;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models;
 
 public class ProductUpdateDTOValidator : AbstractValidator<ProductUpdateDTO>
 {
-    public ProductUpdateDTOValidator()
+    private readonly IMessageCatalog _message;
+    public ProductUpdateDTOValidator(IMessageCatalog messageCatalog)
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .When(x => x.Name is not null)
-            .WithMessage("Name cannot be empty.");
+        _message = messageCatalog;
+
+        When(x => x.Name is not null, () =>
+        {
+            RuleFor(x => x.Name)
+                .NotEmpty().WithErrorCode("Product.Name.Empty")
+                .WithMessage(_message.EmptyString("Product"));
+        });
     }
 }

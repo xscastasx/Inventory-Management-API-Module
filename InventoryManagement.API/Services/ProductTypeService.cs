@@ -68,7 +68,7 @@ namespace InventoryManagement.API.Services
 
         public async Task<Result<List<ProductTypeReadDTO>>> GetAllProductTypesAsync()
         {
-            var results = await _db.ProductTypes.ToListAsync();
+            var results = await _db.ProductTypes.Include(pt => pt.Category).ToListAsync();
 
             var dtoRead = results.Select(ProductTypeMapper.ToReadDTO).ToList(); //Maps to List<ProductTypeReadDTO>
 

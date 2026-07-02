@@ -16,6 +16,7 @@
 
         string InvalidIds(string entity, IEnumerable<int> ids);
         string MissingRequiredAttributes(IEnumerable<string> names);
+        string InvalidEnum(string entity);
     }
 }
 

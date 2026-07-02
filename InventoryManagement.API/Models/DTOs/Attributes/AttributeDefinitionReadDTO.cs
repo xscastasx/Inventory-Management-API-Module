@@ -6,6 +6,7 @@ namespace InventoryManagement.API.Models.DTOs.Attributes
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string ProductType {  get; set; } = string.Empty;
         public string DataType { get; set; }
         public bool IsRequired { get; set; }
     }

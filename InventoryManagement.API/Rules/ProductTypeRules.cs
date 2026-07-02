@@ -40,7 +40,7 @@ namespace InventoryManagement.API.Rules
                 .AnyAsync(p => p.ProductTypeId == productTypeId);
         }
 
-        public async Task<bool> ProductTypeValidatoionAsync(int id) //Helper to validate the existence of a ProductType
+        public async Task<bool> ProductTypeValidationAsync(int id) //Helper to validate the existence of a ProductType
         {
             return await _db.ProductTypes.AnyAsync(t => t.Id == id);
         }
@@ -52,8 +52,8 @@ namespace InventoryManagement.API.Rules
         public async Task<bool> ProductTypeHasDefinitionsAsync(int id) //Helper to validate if a ProductType has any AttributeDefinition assigned
         {
             return await _db.ProductTypes
-                .Where(pt => pt.Id == id)
-                .AnyAsync(pt => pt.AttributeDefinitions.Any());
+    .AnyAsync(pt => pt.Id == id && pt.AttributeDefinitions.Any());
+
         }
 
         public async Task<bool> ProductTypeExistsAsync(int id) //Helper to validate the existence of a Category

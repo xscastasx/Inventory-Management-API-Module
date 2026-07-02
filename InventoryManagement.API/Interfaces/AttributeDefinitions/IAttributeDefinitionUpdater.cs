@@ -1,10 +1,11 @@
 ﻿using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
+using InventoryManagement.API.Models.DTOs.Categories;
 
 namespace InventoryManagement.API.Interfaces.AttributeDefinitions
 {
     public interface IAttributeDefinitionUpdater
     {
-        void ApplyUpdates(AttributeDefinition def, AttributeDefinitionUpdateDTO dto); //Abstract method for AttributeDefinition Updates
+        Task<Result<AttributeDefinition>> ApplyUpdatesAsync(AttributeDefinition entity, AttributeDefinitionUpdateDTO dto);
     }
 }

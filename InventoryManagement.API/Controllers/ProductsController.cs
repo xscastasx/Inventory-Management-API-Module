@@ -1,8 +1,6 @@
 ﻿using InventoryManagement.API.Interfaces.Products;
-using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Services;
+using InventoryManagement.API.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
@@ -22,45 +20,61 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint to Create a Product
         /// </summary>
         /// <param name="dto"></param>
-        /// <returns>ApiResponse(ProductReadDTO)</returns>
+        /// <returns>Result(ProductReadDTO)</returns>
         [HttpPost]
         public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
         {
-            var response = await _service.CreateProductAsync(dto);
+            var result = await _service.CreateProductAsync(dto);
 
-            if (!response.Success)
-                return BadRequest(response);
+            if (result.IsSuccess)
+            {
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = result.Value.Id },
+                    result.Value
+                );
+            }
 
-            return Ok(response);
+            return result.ToActionResult();
+        }
+        /// <summary>
+        /// Endpoint for reading all Products
+        /// </summary>
+        /// <returns>Result(ProductReadDTO)</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetAllProducts()
+        {
+            var result = await _service.GetAllProductAsync();
+
+            return result.ToActionResult();
+
         }
 
         /// <summary>
         /// Endpoint for reading Products, either all of them or with filters, also sorts and paginates
         /// </summary>
         /// <param name="query"></param>
-        /// <returns>ApiResponse(PagedResponse(ProductReadDTO))</returns>
-        [HttpGet]
+        /// <returns>Result(PagedResponse(ProductReadDTO))</returns>
+        /*[HttpGet]
         public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
         {
-            var response = await _service.GetProductsAsync(query);
+            var result = await _service.GetProductsAsync(query);
 
-            if (!response.Success)
-                return BadRequest(response);
+            return result.ToActionResult();
 
-            return Ok(response);
-
-        }
+        }*/
 
         /// <summary>
         /// Endpoint for Reading a Product by its Id
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>ApiResponse(ProductReadDTO)</returns>
+        /// <returns>Result(ProductReadDTO)</returns>
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var response = await _service.GetProductByIdAsync(id);
-            return response.Success ? Ok(response) : NotFound(response);
+            var result = await _service.GetProductByIdAsync(id);
+
+            return result.ToActionResult();
 
         }
 
@@ -69,27 +83,29 @@ namespace InventoryManagement.API.Controllers
         /// Gets a product by a search query
         /// </summary>
         /// <param name="query"></param>
-        /// <returns>ApiResponse(List(ProducrReadDTO))</returns>
+        /// <returns>Result(List(ProducrReadDTO))</returns>
 
-        [HttpGet("search")]
+        /*[HttpGet("search")]
         public async Task<IActionResult> SearchAsync([FromQuery] string query)
         {
-            var response = await _service.SearchProductsAsync(query);
-            return response.Success ? Ok(response) : NotFound(response);
+            var result = await _service.SearchProductsAsync(query);
 
-        }
+            return result.ToActionResult();
+
+        }*/
 
         /// <summary>
         /// Endpoint for Updating a Product 
         /// </summary>
         /// <param name="id"></param>
         /// <param name="dto"></param>
-        /// <returns>ApiResponse(ProductReadDTO)</returns>
+        /// <returns>Result(ProductReadDTO)</returns>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, ProductUpdateDTO dto) //DTO to Entity
         {
-            var response = await _service.UpdateProductAsync(id, dto);
-            return response.Success ? Ok(response) : NotFound(response);
+            var result = await _service.UpdateProductAsync(id, dto);
+
+            return result.ToActionResult();
 
         }
 
@@ -97,16 +113,13 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for Deleating a Product
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>ApiResponse(bool)</returns>
+        /// <returns>Result(bool)</returns>
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteById(int id)
         {
-            var response = await _service.DeleteProductAsync(id);
+            var result = await _service.DeleteProductAsync(id);
 
-            if (!response.Success)
-                return BadRequest(response);
-
-            return Ok(response);
+            return result.ToActionResult();
         }
     }
 }

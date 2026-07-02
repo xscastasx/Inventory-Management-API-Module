@@ -1,29 +1,33 @@
-﻿using InventoryManagement.API.Helpers;
+﻿using FluentValidation;
+using InventoryManagement.API.Data;
+using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
+using InventoryManagement.API.Models.DTOs.Categories;
+using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Updaters
 {
-    public class AttributeDefinitionUpdater : IAttributeDefinitionUpdater
+    public class AttributeDefinitionUpdater : 
+        EntityUpdater<AttributeDefinition, AttributeDefinitionUpdateDTO>, IAttributeDefinitionUpdater
     {
-        private readonly ServiceHelpers _helpers;
-
-        public AttributeDefinitionUpdater(ServiceHelpers helpers)
+        private readonly ServiceHelpers _helper;
+        public AttributeDefinitionUpdater(AppDbContext db, IValidator<AttributeDefinitionUpdateDTO> validator, IMessageCatalog message, 
+            ServiceHelpers helper)
+            : base(db, validator, message)
         {
-            _helpers = helpers;
+            _helper = helper;
         }
 
-        public void ApplyUpdates(AttributeDefinition def, AttributeDefinitionUpdateDTO dto)
+        protected override void ApplyEntitySpecificUpdates(AttributeDefinition entity, AttributeDefinitionUpdateDTO dto)
         {
-            if (dto.Name != null)
-                def.Name = dto.Name.Trim();
-
             if (dto.DataType != null)
-                def.DataType = _helpers.MapToEnum(dto.DataType);
+                entity.DataType = _helper.MapToEnum(dto.DataType);
 
             if (dto.IsRequired.HasValue)
-                def.IsRequired = dto.IsRequired.Value;
+                entity.IsRequired = dto.IsRequired.Value;
         }
     }
 

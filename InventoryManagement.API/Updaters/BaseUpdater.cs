@@ -25,7 +25,7 @@ namespace InventoryManagement.API.Updaters
         {
             // 1. Validate DTO
 
-            var validation = _validator.Validate(dto);
+            var validation = await _validator.ValidateAsync(dto);
             if (!validation.IsValid)
             {
                 var errors = validation.Errors.Select(e => Error.Validation(e.ErrorCode, e.ErrorMessage)).ToList();

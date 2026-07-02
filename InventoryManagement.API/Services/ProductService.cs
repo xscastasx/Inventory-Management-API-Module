@@ -1,10 +1,12 @@
-﻿using InventoryManagement.API.Data;
+﻿using FluentValidation;
+using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.ProductType;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
@@ -17,10 +19,11 @@ namespace InventoryManagement.API.Services
         private readonly IProductRules _rules;
         private readonly IProductUpdater _updater;
         private readonly IMessageCatalog _message;
+        private readonly ProductCreateDTOValidator _validator;
 
         public ProductService(AppDbContext db, ServiceHelpers helpers, 
             IProductFactory factory, IProductRules rules, IProductUpdater updater,
-            IMessageCatalog messageCatalog)
+            IMessageCatalog messageCatalog, ProductCreateDTOValidator validator)
         {
             _db = db;
             _helpers = helpers;
@@ -28,14 +31,20 @@ namespace InventoryManagement.API.Services
             _rules = rules;
             _updater = updater;
             _message = messageCatalog;
+            _validator = validator;
         }
 
-        public async Task<ApiResponse<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto)
+        public async Task<Result<ProductReadDTO>> CreateProductAsync(ProductCreateDTO dto)
         {
-            var validation = await _rules.ValidateProductForCreationAsync(dto); //Runs the validation for a Product creation, see method
+            var validation = await _validator.ValidateAsync(dto); //Runs the validation for a Product creation, see method
 
             if (!validation.IsValid)
-                return ApiResponse<ProductReadDTO>.Fail(validation.Errors); //Returns all possible errors
+            {
+                var errors = validation.Errors
+             .Select(f => Error.Validation(f.ErrorCode, f.ErrorMessage))
+             .ToList();
+                return Result<ProductReadDTO>.Failure(errors); //Returns all possible errors
+            }
 
             var product = await _factory.CreateAsync(dto);
 
@@ -44,21 +53,32 @@ namespace InventoryManagement.API.Services
 
             var dtoRead = ProductMapper.ToReadDTO(product);
 
-            return ApiResponse<ProductReadDTO>.Ok(dtoRead);
+            return Result<ProductReadDTO>.Success(dtoRead);
         }
 
-        public async Task<ApiResponse<ProductReadDTO?>> GetProductByIdAsync(int id) 
+        public async Task<Result<ProductReadDTO?>> GetProductByIdAsync(int id) 
         {
-            var result = await _db.Products.FindAsync(id);
+            var result = await _db.Products.Include(p => p.ProductType).FirstOrDefaultAsync(p => p.Id == id);
 
             if (result == null)
-                return ApiResponse<ProductReadDTO?>.Fail(_message.NotFound("Product"));
+            { var error = Error.NotFound("Product.Id.NotFound", _message.NotFound("Product"));
+                return Result<ProductReadDTO?>.Failure(new List<Error> { error });
+            }
+            return Result<ProductReadDTO?>.Success(ProductMapper.ToReadDTO(result));
 
-            return ApiResponse<ProductReadDTO?>.Ok(ProductMapper.ToReadDTO(result));
+        }
+        public async Task<Result<List<ProductReadDTO>>> GetAllProductAsync()
+        {
+            var results = await _db.Products.Include(p => p.ProductType).ToListAsync();
+
+            var dtoRead = results.Select(ProductMapper.ToReadDTO).ToList(); //Maps to List<ProductTypeReadDTO>
+
+            return Result<List<ProductReadDTO>>.Success(dtoRead);
 
         }
 
-        public async Task<ApiResponse<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
+
+        /*public async Task<Result<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
         {
             IQueryable<Product> query = _db.Products
     .Include(p => p.ProductType)
@@ -92,7 +112,7 @@ namespace InventoryManagement.API.Services
                 TotalPages = (int)Math.Ceiling(totalCount / (double)dto.Pagination.PageSize)
             };
 
-            return ApiResponse<PagedResponse<ProductReadDTO>>.Ok(pagedResult);
+            return Result<PagedResponse<ProductReadDTO>>.Success(pagedResult);
 
         }
 
@@ -178,48 +198,56 @@ namespace InventoryManagement.API.Services
             query = query.Skip(skip).Take(pageSize);
 
             return query;
-        }
+        }*/
 
-        public async Task<ApiResponse<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
+        public async Task<Result<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
-            var results = await _db.Products
-    .Include(p => p.AttributeValues)
-        .ThenInclude(av => av.AttributeDefinition)
-    .FirstOrDefaultAsync(p => p.Id == id);
+            var entity = await _db.Products.FindAsync(id);
 
-            if (results == null)
-                return ApiResponse<ProductReadDTO?>.Fail(_message.NotFound("Product"));
+            if (entity == null)
+            {
+                var error = Error.NotFound("Product.NotFound", _message.NotFound("Product"));
+                return Result<ProductReadDTO?>.Failure(new List<Error> { error});
+            }
 
-            var product = await _updater.ApplyUpdateAsync(results, dto);
+            var updateResult = await _updater.ApplyUpdatesAsync(entity, dto);
+            if (!updateResult.IsSuccess)
+                return Result<ProductReadDTO?>.Failure(updateResult.Errors);
 
             await _db.SaveChangesAsync();
 
-            var dtoRead = ProductMapper.ToReadDTO(product);
+            var dtoRead = ProductMapper.ToReadDTO(entity);
 
-            return ApiResponse<ProductReadDTO?>.Ok(dtoRead);
+            return Result<ProductReadDTO?>.Success(dtoRead);
         }
 
-        public async Task<ApiResponse<bool>> DeleteProductAsync(int id)
+        public async Task<Result<bool>> DeleteProductAsync(int id)
         {
-            var product = await _db.Products.FindAsync(id);
-            if (product is null)
-                return ApiResponse<bool>.Fail(("Product"));
+            var entity= await _db.Products.FindAsync(id);
+            if (entity == null)
+            {
+                var error = Error.NotFound("Product.NotFound", _message.NotFound("Product"));
+                return Result<bool>.Failure(new List<Error> { error });
+            }
 
             if (!await _rules.CanDeleteAsync(id))
-                return ApiResponse<bool>.Fail(_message.HasAssignedValues("Product"));
+            {
+                var error = Error.BusinessRule("Product.HasStock", _message.HasAssignedValues("Product", "stock"));
+                return Result<bool>.Failure(new List<Error> { error });
+            }
 
-            _db.Products.Remove(product);
+            _db.Products.Remove(entity);
             await _db.SaveChangesAsync();
 
-            return ApiResponse<bool>.Ok(true);
+            return Result<bool>.Success(true);
         }
 
-        public async Task<ApiResponse<List<ProductReadDTO>>> SearchProductsAsync(string query)
+        /*public async Task<Result<List<ProductReadDTO>>> SearchProductsAsync(string query)
         {
             var q = query.ToLower();
 
             if (string.IsNullOrWhiteSpace(query))
-                return ApiResponse<List<ProductReadDTO>>.Fail(_message.EmptyString("Query"));
+                return Result<List<ProductReadDTO>>.Fail(_message.EmptyString("Query"));
 
             var results = await _db.Products.Include(p => p.ProductType)
                 .ThenInclude(pt => pt.Category)
@@ -230,11 +258,11 @@ namespace InventoryManagement.API.Services
                 .ToListAsync();
 
             if (results.Count == 0)
-                return ApiResponse<List<ProductReadDTO>>.Fail(_message.NoResults("products"));
+                return Result<List<ProductReadDTO>>.Fail(_message.NoResults("products"));
 
             var dtoList = results.Select(ProductMapper.ToReadDTO).ToList();
 
-            return ApiResponse<List<ProductReadDTO>>.Ok(dtoList);
-        }
+            return Result<List<ProductReadDTO>>.Ok(dtoList);
+        }*/
     }
 }

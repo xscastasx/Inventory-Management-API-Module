@@ -9,8 +9,14 @@ namespace InventoryManagement.API.Models.Domain
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique
 
+        string IEntityWithName.Name
+        {
+            get => Name;
+            set => Name = value;
+        }
+
         public int ProductTypeId { get; set; } //Foreign Key
-        public ProductType? ProductType { get; set; }
+        public ProductType ProductType { get; set; }
 
         public List<AttributeValue> AttributeValues { get; set; } = new(); //Assigned at creation
 

@@ -22,7 +22,7 @@ namespace InventoryManagement.API.Rules
         }
         public async Task<bool> CanDeleteAsync(int productId) //Returns true if the Product has no stock, allowing delete
         {
-            return !await ProductHasStock(productId);
+            return await ProductHasStock(productId);
         }
 
         public async Task<ValidationResult> ValidateProductForCreationAsync(ProductCreateDTO dto)
@@ -56,16 +56,21 @@ namespace InventoryManagement.API.Rules
         {
             return await _db.Products.AnyAsync(p => p.Name == name);
         }
-        private async Task<bool> ProductHasStock(int productId) //Returns true if the Product has stock
+        private async Task<bool> ProductHasStock(int productId)
         {
-            return await _db.AttributeValues
-                .AnyAsync(av =>
+            var stockValue = await _db.AttributeValues
+                .Where(av =>
                     av.ProductId == productId &&
-                    av.AttributeDefinition.Name == "Stock" &&
-                    av.Value != null &&
-                    av.Value != "" &&
-                    Convert.ToInt32(av.Value) > 0);
+                    av.AttributeDefinition.Name == "Stock")
+                .Select(av => av.Value)
+                .FirstOrDefaultAsync();
+
+            if (string.IsNullOrWhiteSpace(stockValue))
+                return false;
+
+            return int.TryParse(stockValue, out var stock) && stock > 0;
         }
+
     }
 
 }

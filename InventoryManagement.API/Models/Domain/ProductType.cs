@@ -7,6 +7,12 @@ namespace InventoryManagement.API.Models.Domain
     {
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique
+
+        string IEntityWithName.Name
+        {
+            get => Name;
+            set => Name = value;
+        }
         public int CategoryId { get; set; } //Foreign key that links to a CategoryId
         public Category Category { get; set; } //A ProductType belongs to a Category
 

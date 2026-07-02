@@ -1,38 +1,34 @@
-﻿using InventoryManagement.API.Data;
+﻿using FluentValidation;
+using InventoryManagement.API.Data;
 using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.ProductType;
 
 namespace InventoryManagement.API.Updaters
 {
-    public class ProductUpdater : IProductUpdater
+    public class ProductUpdater : EntityUpdater<Product, ProductUpdateDTO>, IProductUpdater
     {
-        private readonly ServiceHelpers _helpers;
-        private readonly IAttributeValueBuilder _builder;
-        private readonly IProductRules _rules;
-
-        public ProductUpdater(ServiceHelpers helpers, IAttributeValueBuilder builder, IProductRules rules)
+        public ProductUpdater(AppDbContext db, IValidator<ProductUpdateDTO> validator, IMessageCatalog message)
+            : base(db, validator, message)
         {
-            _builder = builder;
-            _helpers = helpers;
-            _rules = rules;
         }
 
-        public async Task<Product> ApplyUpdateAsync(Product product, ProductUpdateDTO dto)
+        protected override void ApplyEntitySpecificUpdates(Product entity, ProductUpdateDTO dto)
         {
-            // Update name
-            if (dto.Name is not null)
-            {
-                if (await _rules.ProductNameExistsAsync(dto.Name))
-                    throw new ConflictException("A product with that name already exists.");
+            // Nothing yet — Category only has Name for now.
+            // BaseUpdater already handles Name updates.
+        }
+    }
 
-                product.Name = dto.Name;
-            }
+}
 
-            // Update attributes DON'T LOOK AT THIS ONE, I'M THINKING ABOUT PUTTING THIS IN IT'S OWN UPDATER
+
+/*// Update attributes DON'T LOOK AT THIS ONE, I'M THINKING ABOUT PUTTING THIS IN IT'S OWN UPDATER
             if (dto.attributeValues is not null)
             {
                 foreach (var incoming in dto.attributeValues)
@@ -48,8 +44,4 @@ namespace InventoryManagement.API.Updaters
                 }
             }
 
-            return product;
-        }
-
-    }
-}
+            return product;*/
