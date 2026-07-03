@@ -4,7 +4,7 @@ using System;
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class Product : IEntityWithName
+    public class Product : IEntityWithName, IHasId
     {
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique

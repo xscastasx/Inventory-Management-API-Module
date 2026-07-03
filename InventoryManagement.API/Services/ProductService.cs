@@ -1,20 +1,19 @@
-﻿using FluentValidation;
-using InventoryManagement.API.Data;
+﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Models.DTOs.ProductType;
+using InventoryManagement.API.Models.DTOs.Attributes;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
-    public class ProductService : IProductService
+    public class ProductService : BaseService, IProductService
     {
         private readonly AppDbContext _db;
-        private readonly ServiceHelpers _helpers;
         private readonly IProductFactory _factory;
         private readonly IProductRules _rules;
         private readonly IProductUpdater _updater;
@@ -24,13 +23,11 @@ namespace InventoryManagement.API.Services
         public ProductService(AppDbContext db, ServiceHelpers helpers, 
             IProductFactory factory, IProductRules rules, IProductUpdater updater,
             IMessageCatalog messageCatalog, ProductCreateDTOValidator validator)
+            : base(db, messageCatalog)
         {
-            _db = db;
-            _helpers = helpers;
             _factory = factory;
             _rules = rules;
             _updater = updater;
-            _message = messageCatalog;
             _validator = validator;
         }
 
@@ -39,17 +36,12 @@ namespace InventoryManagement.API.Services
             var validation = await _validator.ValidateAsync(dto); //Runs the validation for a Product creation, see method
 
             if (!validation.IsValid)
-            {
-                var errors = validation.Errors
-             .Select(f => Error.Validation(f.ErrorCode, f.ErrorMessage))
-             .ToList();
-                return Result<ProductReadDTO>.Failure(errors); //Returns all possible errors
-            }
+            return ValidationFailureFromFluent<ProductReadDTO>(validation);
 
             var product = await _factory.CreateAsync(dto);
 
-            _db.Products.Add(product);
-            await _db.SaveChangesAsync();
+            await AddAsync(product);
+            await SaveAsync();
 
             var dtoRead = ProductMapper.ToReadDTO(product);
 
@@ -58,18 +50,24 @@ namespace InventoryManagement.API.Services
 
         public async Task<Result<ProductReadDTO?>> GetProductByIdAsync(int id) 
         {
-            var result = await _db.Products.Include(p => p.ProductType).FirstOrDefaultAsync(p => p.Id == id);
+            var result = await Query<Product>().Include(p => p.ProductType).FirstOrDefaultAsync(p => p.Id == id);
 
             if (result == null)
-            { var error = Error.NotFound("Product.Id.NotFound", _message.NotFound("Product"));
-                return Result<ProductReadDTO?>.Failure(new List<Error> { error });
-            }
-            return Result<ProductReadDTO?>.Success(ProductMapper.ToReadDTO(result));
+                return NotFound<ProductReadDTO?>("Product");
+
+            var dtoRead = ProductMapper.ToReadDTO(result);
+
+            return Result<ProductReadDTO?>.Success(dtoRead);
 
         }
         public async Task<Result<List<ProductReadDTO>>> GetAllProductAsync()
         {
-            var results = await _db.Products.Include(p => p.ProductType).ToListAsync();
+            var results = await Query<Product>()
+    .Include(p => p.ProductType)
+        .ThenInclude(pt => pt.AttributeDefinitions)
+    .Include(p => p.AttributeValues)
+        .ThenInclude(v => v.AttributeDefinition)
+    .ToListAsync();
 
             var dtoRead = results.Select(ProductMapper.ToReadDTO).ToList(); //Maps to List<ProductTypeReadDTO>
 
@@ -202,41 +200,34 @@ namespace InventoryManagement.API.Services
 
         public async Task<Result<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
-            var entity = await _db.Products.FindAsync(id);
+            var entity = await FindOrNotFoundAsync<Product>(id);
 
-            if (entity == null)
-            {
-                var error = Error.NotFound("Product.NotFound", _message.NotFound("Product"));
-                return Result<ProductReadDTO?>.Failure(new List<Error> { error});
-            }
+            if (!entity.IsSuccess)
+                return Result<ProductReadDTO?>.Failure(entity.Errors);
 
-            var updateResult = await _updater.ApplyUpdatesAsync(entity, dto);
+            var updateResult = await _updater.ApplyUpdatesAsync(entity.Value, dto);
             if (!updateResult.IsSuccess)
                 return Result<ProductReadDTO?>.Failure(updateResult.Errors);
 
-            await _db.SaveChangesAsync();
+            await SaveAsync();
 
-            var dtoRead = ProductMapper.ToReadDTO(entity);
+            var dtoRead = ProductMapper.ToReadDTO(entity.Value);
 
             return Result<ProductReadDTO?>.Success(dtoRead);
         }
 
         public async Task<Result<bool>> DeleteProductAsync(int id)
         {
-            var entity= await _db.Products.FindAsync(id);
-            if (entity == null)
-            {
-                var error = Error.NotFound("Product.NotFound", _message.NotFound("Product"));
-                return Result<bool>.Failure(new List<Error> { error });
-            }
+            var entity = await FindOrNotFoundAsync<Product>(id);
+
+            if (!entity.IsSuccess)
+                return Result<bool>.Failure(entity.Errors);
+
 
             if (!await _rules.CanDeleteAsync(id))
-            {
-                var error = Error.BusinessRule("Product.HasStock", _message.HasAssignedValues("Product", "stock"));
-                return Result<bool>.Failure(new List<Error> { error });
-            }
+                return BusinessRule<bool>("Product.DeleteNotAllowed", _message.HasAssignedValues("Product", "atribute values"));
 
-            _db.Products.Remove(entity);
+            _db.Products.Remove(entity.Value);
             await _db.SaveChangesAsync();
 
             return Result<bool>.Success(true);

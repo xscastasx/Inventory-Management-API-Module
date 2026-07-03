@@ -66,6 +66,17 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
+        /// <summary>
+        /// Endpoint for Reading all the Attribute Definitions with their respective Product Type
+        /// </summary>
+        /// <returns>A Result(List(AttributeDefinitionDTO))</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var result = await _service.GetAllAsync();
+
+            return result.ToActionResult();
+        }
 
         /// <summary>
         /// Endpoint for Updating an AttributeDefinition

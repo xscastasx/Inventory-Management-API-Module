@@ -3,7 +3,7 @@ using System.Diagnostics.Contracts;
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class ProductType : IEntityWithName
+    public class ProductType : IEntityWithName, IHasId
     {
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique

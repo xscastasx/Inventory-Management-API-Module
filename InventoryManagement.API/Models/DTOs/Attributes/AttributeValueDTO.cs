@@ -1,11 +1,13 @@
 ﻿using InventoryManagement.API.Models.Domain;
 
-namespace InventoryManagement.API.Models.DTOs.Attributes
+public class AttributeValueDTO
 {
-    public class AttributeValueDTO //DTO that contains data for the value of an attribute
-    {
-        public int AttributeDefinitionId { get; set; } //Foreing key that links an attribute definition to a value
+    public int AttributeDefinitionId { get; set; }
+    public string Name { get; set; }
+    public AttributeDataType DataType { get; set; }
 
-        public string Value { get; set; } //The actual value of the attribute
-    }
+    public string? Value { get; set; }
+    public decimal? ValueNumber { get; set; }
+    public bool? ValueBoolean { get; set; }
+    public DateTime? ValueDate { get; set; }
 }

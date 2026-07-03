@@ -15,48 +15,50 @@ namespace InventoryManagement.API.Mappers
                 Name = p.Name,
                 ProductType = p.ProductType?.Name ?? "",
 
-                Attributes = p.AttributeValues.Select(MapAttributeValue).ToList()
-
+                Attributes = p.AttributeValues
+    .Where(v =>
+        (v.AttributeDefinition.DataType == AttributeDataType.Text && v.Value != null) ||
+        (v.AttributeDefinition.DataType == AttributeDataType.Number && v.ValueNumber != null) ||
+        (v.AttributeDefinition.DataType == AttributeDataType.Boolean && v.ValueBoolean != null) ||
+        (v.AttributeDefinition.DataType == AttributeDataType.Date && v.ValueDate != null)
+    )
+    .Select(MapAttributeValue)
+    .ToList()
             };
         }
 
-        private static AttributeReadDTO MapAttributeValue(AttributeValue av) //Needed to map Values into the ProductReadDTO
+        private static AttributeValueDTO MapAttributeValue(AttributeValue v)
         {
-            var def = av.AttributeDefinition;
-
-            var dto = new AttributeReadDTO
+            var dto = new AttributeValueDTO
             {
-                AttributeDefinitionId = def.Id,
-                Name = def.Name,
-                DataType = def.DataType
+                AttributeDefinitionId = v.AttributeDefinitionId,
+                Name = v.AttributeDefinition.Name,
+                DataType = v.AttributeDefinition.DataType
             };
 
-            switch (def.DataType)
+            switch (v.AttributeDefinition.DataType)
             {
                 case AttributeDataType.Text:
-                case AttributeDataType.Dropdown:
-                    dto.Value = av.Value;
+                    dto.Value = v.Value;
                     break;
 
                 case AttributeDataType.Number:
-                case AttributeDataType.Decimal:
-                    dto.ValueNumber = av.ValueNumber;
+                    dto.ValueNumber = v.ValueNumber;
                     break;
 
                 case AttributeDataType.Boolean:
-                    dto.ValueBoolean = av.ValueBoolean;
+                    dto.ValueBoolean = v.ValueBoolean;
                     break;
 
                 case AttributeDataType.Date:
-                    dto.ValueDate = av.ValueDate;
+                    dto.ValueDate = v.ValueDate;
                     break;
-
-                default:
-                    throw new NotSupportedException($"Unsupported data type: {def.DataType}");
             }
 
             return dto;
         }
+
+
 
     }
 }

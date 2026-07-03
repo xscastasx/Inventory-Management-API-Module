@@ -2,7 +2,7 @@
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class AttributeDefinition : IEntityWithName
+    public class AttributeDefinition : IEntityWithName, IHasId
     {
         public int Id { get; set; }
         public string Name { get; internal set; } = string.Empty; //Name is required
