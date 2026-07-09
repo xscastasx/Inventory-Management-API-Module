@@ -1,4 +1,4 @@
-#Inventory Management API
+# Inventory Management API
 A clean and scalable RESTful API built with C# and ASP.NET Core, designed to manage products, categories, and stock levels.
 This project demonstrates backend fundamentals such as layered architecture, dependency injection, async programming, and database integration using Entity Framework Core.
 Features
