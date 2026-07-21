@@ -1,6 +1,7 @@
 ﻿using InventoryManagement.API.Data;
 using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
@@ -8,12 +9,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
-    public class AttributeValueService : IAttributeValueService
+    public class AttributeValueService : BaseService, IAttributeValueService
     {
         private readonly AppDbContext _db;
         private readonly IAttributeValueBuilder _builder;
 
-        public AttributeValueService(AppDbContext db, IAttributeValueBuilder builder)
+        public AttributeValueService(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message) 
+            : base(db, message)
         {
             _db = db;
             _builder = builder;
@@ -38,16 +40,66 @@ namespace InventoryManagement.API.Services
         {
             var definitions = await LoadDefinitionsAsync(product.ProductTypeId);
 
+            // Validate that all provided DTOs reference valid definitions for this product type.
             ValidateInvalidDefinitions(definitions, dtos);
-            ValidateRequiredAttributes(definitions, dtos);
 
-            await RemoveExistingValuesAsync(product.Id);
+            // Treat updates as partial/upsert: update existing values and add new ones for provided DTOs.
+            var dtoDefIds = dtos.Select(d => d.AttributeDefinitionId).ToList();
 
-            var newValues = CreateAttributeValues(definitions, dtos, product.Id);
+            var existingValues = await _db.AttributeValues
+                .Where(av => av.ProductId == product.Id && dtoDefIds.Contains(av.AttributeDefinitionId))
+                .ToListAsync();
 
-            await _db.AttributeValues.AddRangeAsync(newValues);
+            var result = new List<AttributeValue>();
 
-            return newValues;
+            foreach (var dto in dtos)
+            {
+                // Ensure the definition exists in the loaded definitions (ValidateInvalidDefinitions already checked ids exist)
+                var def = definitions.Single(d => d.Id == dto.AttributeDefinitionId);
+
+                var existing = existingValues.SingleOrDefault(ev => ev.AttributeDefinitionId == dto.AttributeDefinitionId);
+                if (existing != null)
+                {
+                    // Use builder to assign typed value according to the definition
+                    _builder.AssignTypedValue(def, dto, existing);
+                    result.Add(existing);
+                }
+                else
+                {
+                    var newVal = new AttributeValue
+                    {
+                        ProductId = product.Id,
+                        AttributeDefinitionId = dto.AttributeDefinitionId,
+                    };
+
+                    _builder.AssignTypedValue(def, dto, newVal);
+
+                    result.Add(newVal);
+                    await _db.AttributeValues.AddAsync(newVal);
+                }
+            }
+
+            // Ensure the in-memory Product entity's AttributeValues collection reflects these changes
+            if (product.AttributeValues != null)
+            {
+                foreach (var updated in result)
+                {
+                    var local = product.AttributeValues.SingleOrDefault(av => av.AttributeDefinitionId == updated.AttributeDefinitionId);
+                    if (local != null)
+                    {
+                        local.Value = updated.Value;
+                        local.ValueNumber = updated.ValueNumber;
+                        local.ValueBoolean = updated.ValueBoolean;
+                        local.ValueDate = updated.ValueDate;
+                    }
+                    else
+                    {
+                        product.AttributeValues.Add(updated);
+                    }
+                }
+            }
+
+            return result;
         }
         private async Task<List<AttributeDefinition>> LoadDefinitionsAsync(int productTypeId)
         {

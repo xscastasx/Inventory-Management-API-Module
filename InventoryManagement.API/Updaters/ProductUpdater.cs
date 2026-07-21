@@ -13,15 +13,26 @@ namespace InventoryManagement.API.Updaters
 {
     public class ProductUpdater : EntityUpdater<Product, ProductUpdateDTO>, IProductUpdater
     {
-        public ProductUpdater(AppDbContext db, IValidator<ProductUpdateDTO> validator, IMessageCatalog message)
+        private readonly IAttributeValueService _attributeValueService;
+
+        public ProductUpdater(AppDbContext db, IValidator<ProductUpdateDTO> validator, IMessageCatalog message,
+            IAttributeValueService attributeValueService)
             : base(db, validator, message)
         {
+            _attributeValueService = attributeValueService;
         }
 
         protected override void ApplyEntitySpecificUpdates(Product entity, ProductUpdateDTO dto)
         {
-            // Nothing yet — Category only has Name for now.
-            // BaseUpdater already handles Name updates.
+            // If attribute values were provided in the DTO, delegate update handling to the
+            // AttributeValueService which knows how to validate, remove existing values and add new ones.
+            if (dto.attributeValues != null)
+            {
+                // UpdateAttributeValuesAsync is asynchronous; run synchronously here because the
+                // updater pipeline is currently synchronous. This will modify the DbContext (remove/add)
+                // and the outer service will call SaveAsync() to persist changes.
+                _attributeValueService.UpdateAttributeValuesAsync(entity, dto.attributeValues).GetAwaiter().GetResult();
+            }
         }
     }
 

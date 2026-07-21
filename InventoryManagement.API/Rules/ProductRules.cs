@@ -22,7 +22,9 @@ namespace InventoryManagement.API.Rules
         }
         public async Task<bool> CanDeleteAsync(int productId) //Returns true if the Product has no stock, allowing delete
         {
-            return await ProductHasStock(productId);
+            // ProductHasStock returns true when stock > 0. CanDeleteAsync should return
+            // true when the product has NO stock, so invert the result.
+            return !await ProductHasStock(productId);
         }
 
         public async Task<ValidationResult> ValidateProductForCreationAsync(ProductCreateDTO dto)

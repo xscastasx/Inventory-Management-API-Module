@@ -2,7 +2,7 @@
 {
     public class Result<T>
     {
-        public bool IsSuccess { get; set; }
+        public bool IsSuccess { get; set; } //Var
         public T? Value { get; set; }
         public List<Error> Errors { get; set; } = new List<Error>();
         
@@ -14,7 +14,7 @@
         }
 
         public static Result<T> Success(T value)
-        => new Result<T>(true, value, new List<Error>());
+        => new Result<T>(true, value, new List<Error>()); //Does it need the list?
 
         public static Result<T> Failure(List<Error> errors)
             => new Result<T>(false, default, errors);

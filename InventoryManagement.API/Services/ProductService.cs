@@ -25,6 +25,8 @@ namespace InventoryManagement.API.Services
             IMessageCatalog messageCatalog, ProductCreateDTOValidator validator)
             : base(db, messageCatalog)
         {
+            _db = db;
+            _message = messageCatalog;
             _factory = factory;
             _rules = rules;
             _updater = updater;
@@ -225,7 +227,7 @@ namespace InventoryManagement.API.Services
 
 
             if (!await _rules.CanDeleteAsync(id))
-                return BusinessRule<bool>("Product.DeleteNotAllowed", _message.HasAssignedValues("Product", "atribute values"));
+                return BusinessRule<bool>("Product.DeleteNotAllowed", _message.HasAssignedValues("Product", "stock"));
 
             _db.Products.Remove(entity.Value);
             await _db.SaveChangesAsync();

@@ -2,7 +2,6 @@
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.DTOs.Categories;
-using InventoryManagement.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers

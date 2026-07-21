@@ -5,8 +5,6 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
-using InventoryManagement.API.Models.DTOs.Categories;
-using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Updaters
 {

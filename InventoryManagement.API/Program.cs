@@ -1,6 +1,5 @@
 using FluentValidation;
 using InventoryManagement.API.Data;
-using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Factory;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
@@ -47,8 +46,6 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAll", p =>
         p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
-
-
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //PostgreSQL DB Registration

@@ -1,13 +1,9 @@
 ﻿using FluentValidation;
 using InventoryManagement.API.Data;
-using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Interfaces.Products;
-using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Models.DTOs.Attributes;
-using InventoryManagement.API.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Factory
