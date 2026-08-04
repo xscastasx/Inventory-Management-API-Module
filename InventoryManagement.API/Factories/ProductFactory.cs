@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using InventoryManagement.API.Data;
+using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;

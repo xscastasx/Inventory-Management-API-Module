@@ -1,11 +1,11 @@
-﻿using InventoryManagement.API.Data;
-using InventoryManagement.API.Interfaces.AttributeDefinitions;
+﻿using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using Microsoft.EntityFrameworkCore;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Configuration;
 
 namespace InventoryManagement.API.Rules
 {

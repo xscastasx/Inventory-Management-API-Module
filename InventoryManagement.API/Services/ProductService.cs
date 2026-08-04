@@ -1,12 +1,10 @@
-﻿using InventoryManagement.API.Data;
+﻿using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Models.DTOs.Attributes;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
@@ -52,7 +50,9 @@ namespace InventoryManagement.API.Services
 
         public async Task<Result<ProductReadDTO?>> GetProductByIdAsync(int id) 
         {
-            var result = await Query<Product>().Include(p => p.ProductType).FirstOrDefaultAsync(p => p.Id == id);
+            var result = await Query<Product>().AsNoTracking()
+                .Include(p => p.ProductType)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
             if (result == null)
                 return NotFound<ProductReadDTO?>("Product");
@@ -64,7 +64,7 @@ namespace InventoryManagement.API.Services
         }
         public async Task<Result<List<ProductReadDTO>>> GetAllProductAsync()
         {
-            var results = await Query<Product>()
+            var results = await Query<Product>().AsNoTracking()
     .Include(p => p.ProductType)
         .ThenInclude(pt => pt.AttributeDefinitions)
     .Include(p => p.AttributeValues)
@@ -78,7 +78,7 @@ namespace InventoryManagement.API.Services
         }
 
 
-        /*public async Task<Result<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
+        public async Task<Result<PagedResponse<ProductReadDTO>>> GetProductsAsync(ProductQueryDTO dto) //Service for Reading products
         {
             IQueryable<Product> query = _db.Products
     .Include(p => p.ProductType)
@@ -198,7 +198,7 @@ namespace InventoryManagement.API.Services
             query = query.Skip(skip).Take(pageSize);
 
             return query;
-        }*/
+        }
 
         public async Task<Result<ProductReadDTO?>> UpdateProductAsync(int id, ProductUpdateDTO dto) //DTO to Entity
         {
@@ -230,32 +230,9 @@ namespace InventoryManagement.API.Services
                 return BusinessRule<bool>("Product.DeleteNotAllowed", _message.HasAssignedValues("Product", "stock"));
 
             _db.Products.Remove(entity.Value);
-            await _db.SaveChangesAsync();
+            await SaveAsync();
 
             return Result<bool>.Success(true);
         }
-
-        /*public async Task<Result<List<ProductReadDTO>>> SearchProductsAsync(string query)
-        {
-            var q = query.ToLower();
-
-            if (string.IsNullOrWhiteSpace(query))
-                return Result<List<ProductReadDTO>>.Fail(_message.EmptyString("Query"));
-
-            var results = await _db.Products.Include(p => p.ProductType)
-                .ThenInclude(pt => pt.Category)
-                .Where(p =>
-    p.Name.ToLower().Contains(q) ||
-    p.ProductType.Name.ToLower().Contains(q) ||
-    p.ProductType.Category.Name.ToLower().Contains(q))
-                .ToListAsync();
-
-            if (results.Count == 0)
-                return Result<List<ProductReadDTO>>.Fail(_message.NoResults("products"));
-
-            var dtoList = results.Select(ProductMapper.ToReadDTO).ToList();
-
-            return Result<List<ProductReadDTO>>.Ok(dtoList);
-        }*/
     }
 }

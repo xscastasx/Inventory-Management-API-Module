@@ -1,4 +1,4 @@
-﻿using InventoryManagement.API.Data;
+﻿using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;

@@ -2,7 +2,7 @@
 {
     public class Result<T>
     {
-        public bool IsSuccess { get; set; } //Var
+        public bool IsSuccess { get; set; }
         public T? Value { get; set; }
         public List<Error> Errors { get; set; } = new List<Error>();
         

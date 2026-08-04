@@ -55,14 +55,14 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <param name="query"></param>
         /// <returns>Result(PagedResponse(ProductReadDTO))</returns>
-        /*[HttpGet]
+        [HttpGet]
         public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
         {
             var result = await _service.GetProductsAsync(query);
 
             return result.ToActionResult();
 
-        }*/
+        }
 
         /// <summary>
         /// Endpoint for Reading a Product by its Id

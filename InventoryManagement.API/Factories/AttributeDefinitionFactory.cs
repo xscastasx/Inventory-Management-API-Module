@@ -20,7 +20,6 @@ namespace InventoryManagement.API.Factory
                 Name = dTO.Name,
                 DataType = _helper.MapToEnum(dTO.DataType),
                 IsRequired = dTO.IsRequired,
-                Options = dTO.Options,
                 MinValue = dTO.MinValue,
                 MaxValue = dTO.MaxValue,
                 ProductTypeId = dTO.ProductTypeId,

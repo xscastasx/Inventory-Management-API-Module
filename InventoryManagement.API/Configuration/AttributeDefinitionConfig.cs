@@ -16,19 +16,10 @@ namespace InventoryManagement.API.Configuration
                    .IsRequired()
                    .HasMaxLength(100);
 
-            // ⭐ Store enum as string in the database
+            //Store enum as string in the database
             builder.Property(a => a.DataType)
                    .HasConversion<string>()
                    .IsRequired();
-
-            // Optional fields
-            builder.Property(a => a.Unit)
-                   .HasMaxLength(20);
-
-            // Options stored as JSON (recommended)
-            builder.Property(a => a.Options)
-                   .HasColumnType("jsonb"); // PostgreSQL example
-                                            // For SQL Server use: .HasConversion(...)
 
             // Relationship: AttributeDefinition belongs to ProductType
             builder.HasOne(a => a.ProductType)
