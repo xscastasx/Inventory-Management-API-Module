@@ -26,14 +26,6 @@ namespace InventoryManagement.API.Middleware
             {
                 await HandleExceptionAsync(context, HttpStatusCode.BadRequest, ex.Message);
             }
-            catch (NotFoundException ex)
-            {
-                await HandleExceptionAsync(context, HttpStatusCode.NotFound, ex.Message);
-            }
-            catch (ConflictException ex)
-            {
-                await HandleExceptionAsync(context, HttpStatusCode.Conflict, ex.Message);
-            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception occurred");

@@ -24,7 +24,7 @@ namespace InventoryManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CategoryCreateDTO dto)
         {
-            var result = await _service.CreateAsync(dto); //Variable of type ApiResponse<CategoryReadDTO>
+            var result = await _service.CreateAsync(dto);
 
             if (result.IsSuccess)
             {

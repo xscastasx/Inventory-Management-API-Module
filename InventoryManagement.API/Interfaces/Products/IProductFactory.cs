@@ -5,7 +5,7 @@ namespace InventoryManagement.API.Interfaces.Products
 {
     public interface IProductFactory
     {
-        Task<Product> CreateAsync(ProductCreateDTO dto);
+        Task<Result<Product>> CreateAsync(ProductCreateDTO dto);
     }
 
 }

@@ -39,12 +39,12 @@ namespace InventoryManagement.API.Services
             if (!validation.IsValid)
             return ValidationFailureFromFluent<ProductReadDTO>(validation);
 
-            var product = await _factory.CreateAsync(dto);
+            var result = await _factory.CreateAsync(dto);
 
-            await AddAsync(product);
+            await AddAsync(result.Value);
             await SaveAsync();
 
-            var dtoRead = ProductMapper.ToReadDTO(product);
+            var dtoRead = ProductMapper.ToReadDTO(result.Value);
 
             return Result<ProductReadDTO>.Success(dtoRead);
         }

@@ -35,6 +35,7 @@ namespace InventoryManagement.API.Factory
                 IsRequired = true,
                 IsEditable = false,
                 IsSystem = true,
+                MinValue = 0,
             };
         }
 

@@ -30,10 +30,8 @@ namespace InventoryManagement.API.Controllers
 
             var result = await _service.SearchAsync(dto);
 
-            if (!result.IsSuccess)
-                return BadRequest(result.Errors);
-
             return result.ToActionResult();
         }
+
     }
 }

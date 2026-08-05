@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
+using InventoryManagement.API.Rules;
 using InventoryManagement.API.Configuration;
+using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;
@@ -12,14 +14,19 @@ namespace InventoryManagement.API.Factory
     {
         private readonly AppDbContext _db;
         private readonly IAttributeValueBuilder _builder;
-        public ProductFactory(AppDbContext db, IAttributeValueBuilder builder)
+        private readonly IMessageCatalog _message;
+        private readonly AttributeValuesCreationValidator _validator;
+        public ProductFactory(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message, IAttributeValueRules valueRules,
+            AttributeValuesCreationValidator validator)
         {
             _db = db;
             _builder = builder;
+            _message = message;
+            _validator = validator;
         }
-        public async Task<Product> CreateAsync(ProductCreateDTO dto) //Factory creates a Product
+        public async Task<Result<Product>> CreateAsync(ProductCreateDTO dto) //Factory creates a Product
         {
-            var productType = await _db.ProductTypes 
+            var productType = await _db.ProductTypes
                 .Include(pt => pt.AttributeDefinitions)
                 .FirstAsync(pt => pt.Id == dto.ProductTypeId); //Needed for knowing what Attribute Definitions the Product needs
 
@@ -29,6 +36,23 @@ namespace InventoryManagement.API.Factory
                 ProductTypeId = dto.ProductTypeId,
                 AttributeValues = new List<AttributeValue>()
             };
+
+            var model = new AttributeValuesCreationModel
+            {
+                Product = product,
+                Dtos = dto.Attributes
+            };
+
+            var validation = await _validator.ValidateAsync(model);
+
+            if (!validation.IsValid)
+            {
+                var errors = validation.Errors
+                    .Select(e => Error.Validation(e.ErrorCode, e.ErrorMessage))
+                    .ToList();
+
+                return Result<Product>.Failure(errors);
+            }
 
             foreach (var def in productType.AttributeDefinitions) //AttributeValues creation begins here
             {
@@ -50,11 +74,9 @@ namespace InventoryManagement.API.Factory
                     continue;
                 }
 
+                // User-defined attribute
                 var dtoValue = dto.Attributes
-                    .FirstOrDefault(a => a.AttributeDefinitionId == def.Id);
-
-                if (dtoValue is null) //For required values
-                    throw new ValidationException($"Missing value for attribute '{def.Name}'.");
+                    .First(a => a.AttributeDefinitionId == def.Id); // safe because validator guarantees existence
 
                 var userAttributeValue = new AttributeValue
                 {
@@ -65,8 +87,8 @@ namespace InventoryManagement.API.Factory
 
                 product.AttributeValues.Add(userAttributeValue);
             }
-           
-            return product;
+
+            return Result<Product>.Success(product);
         }
 
 

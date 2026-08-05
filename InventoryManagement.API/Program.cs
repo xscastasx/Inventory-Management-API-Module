@@ -80,7 +80,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
 builder.Services.AddScoped<IAttributeDefinitionService, AttributeDefinitionService>();
 builder.Services.AddScoped<IAttributeValueService, AttributeValueService>();
-
+builder.Services.AddScoped<AttributeSynchronizer>();
 
 var app = builder.Build();
 
