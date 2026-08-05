@@ -22,11 +22,10 @@ namespace InventoryManagement.API.Services
         private readonly IMessageCatalog _message;
         private readonly ProductTypeCreateDTOValidator _validator;
         private readonly IProductTypeUpdater _updater;
-        private readonly AttributeSynchronizer _sync;
 
         public ProductTypeService(AppDbContext db,
             IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory,
-            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater, AttributeSynchronizer sync)
+            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater)
             : base(db, messageCatalog)
         {
             _db = db;
@@ -36,7 +35,6 @@ namespace InventoryManagement.API.Services
             _message = messageCatalog;
             _validator = validator;
             _updater = updater;
-            _sync = sync;
         }
 
         public async Task<Result<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
