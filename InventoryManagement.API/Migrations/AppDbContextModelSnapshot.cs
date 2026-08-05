@@ -75,9 +75,6 @@ namespace InventoryManagement.API.Migrations
                     b.Property<int>("ProductTypeId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Unit")
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ProductTypeId");

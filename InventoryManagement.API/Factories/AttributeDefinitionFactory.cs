@@ -23,7 +23,6 @@ namespace InventoryManagement.API.Factory
                 MinValue = dTO.MinValue,
                 MaxValue = dTO.MaxValue,
                 ProductTypeId = dTO.ProductTypeId,
-                Unit = dTO.Unit,
             };
         }
         public AttributeDefinition CreateSystemStock(int productTypeId) //For now this is only for System-Defined Attribute Stock

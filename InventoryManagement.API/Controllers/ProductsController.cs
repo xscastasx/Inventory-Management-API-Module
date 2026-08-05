@@ -41,14 +41,14 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for reading all Products
         /// </summary>
         /// <returns>Result(ProductReadDTO)</returns>
-        [HttpGet]
+        /*[HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
             var result = await _service.GetAllProductAsync();
 
             return result.ToActionResult();
 
-        }
+        }*/
 
         /// <summary>
         /// Endpoint for reading Products, either all of them or with filters, also sorts and paginates
