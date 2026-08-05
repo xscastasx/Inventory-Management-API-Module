@@ -14,16 +14,18 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
     private readonly IAttributeDefinitionRules _rules;
     private readonly IAttributeDefinitionUpdater _updater;
     private readonly AttributeDefinitionCreateDTOValidator _validator;
+    private readonly AttributeSynchronizer _sync;
 
     public AttributeDefinitionService(AppDbContext db,
         IAttributeDefinitionFactory factory, IAttributeDefinitionRules rules, IAttributeDefinitionUpdater updater,
-        IMessageCatalog messageCatalog, AttributeDefinitionCreateDTOValidator validator)
+        IMessageCatalog messageCatalog, AttributeDefinitionCreateDTOValidator validator, AttributeSynchronizer sync)
         : base(db, messageCatalog)
     {
         _factory = factory;
         _rules = rules;
         _updater = updater;
         _validator = validator;
+        _sync = sync;
     }
 
     public async Task<Result<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
@@ -38,6 +40,8 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
 
         await AddAsync(def);
         await SaveAsync();
+
+        await _sync.SyncProductTypeAsync(def.ProductTypeId);
 
         var dtoRead = AttributeDefinitionMapper.ToReadDTO(def);
 
@@ -124,6 +128,7 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
             case DeleteDefinitionResult.CanDelete:
                 _db.AttributeDefinitions.Remove(entity.Value);
                 await SaveAsync();
+                await _sync.SyncProductTypeAsync(entity.Value.ProductTypeId);
                 return Result<bool>.Success(true);
         }
 

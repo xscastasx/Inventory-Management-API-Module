@@ -53,7 +53,10 @@ namespace InventoryManagement.API.Services
         {
             var result = await Query<Product>().AsNoTracking()
                 .Include(p => p.ProductType)
-                .FirstOrDefaultAsync(p => p.Id == id);
+                    .ThenInclude(pt => pt.AttributeDefinitions)
+                .Include(p => p.AttributeValues)
+                    .ThenInclude(av => av.AttributeDefinition)
+                .FirstAsync(p => p.Id == id);
 
             if (result == null)
                 return NotFound<ProductReadDTO?>("Product");

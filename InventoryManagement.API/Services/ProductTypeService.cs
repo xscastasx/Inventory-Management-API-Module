@@ -6,6 +6,7 @@ using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
 using InventoryManagement.API.Models.DTOs.ProductType;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +22,11 @@ namespace InventoryManagement.API.Services
         private readonly IMessageCatalog _message;
         private readonly ProductTypeCreateDTOValidator _validator;
         private readonly IProductTypeUpdater _updater;
+        private readonly AttributeSynchronizer _sync;
 
         public ProductTypeService(AppDbContext db,
             IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory,
-            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater)
+            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater, AttributeSynchronizer sync)
             : base(db, messageCatalog)
         {
             _db = db;
@@ -34,6 +36,7 @@ namespace InventoryManagement.API.Services
             _message = messageCatalog;
             _validator = validator;
             _updater = updater;
+            _sync = sync;
         }
 
         public async Task<Result<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
