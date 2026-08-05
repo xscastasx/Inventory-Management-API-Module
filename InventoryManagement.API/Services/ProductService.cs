@@ -5,6 +5,7 @@ using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Search;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services

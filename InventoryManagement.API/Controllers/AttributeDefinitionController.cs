@@ -1,15 +1,12 @@
 ﻿using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
-using InventoryManagement.API.Mappers;
-using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("Attribute-Definition")]
+    [Route("api/attribute-definitions")]
     public class AttributeDefinitionController : ControllerBase
     {
         private readonly IAttributeDefinitionService _service;

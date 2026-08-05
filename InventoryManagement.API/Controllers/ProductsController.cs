@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("products")]
+    [Route("api/products")]
     public class ProductController : ControllerBase
     {
         private readonly IProductService _service;
@@ -41,24 +41,10 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for reading all Products
         /// </summary>
         /// <returns>Result(ProductReadDTO)</returns>
-        /*[HttpGet]
+        [HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
             var result = await _service.GetAllProductAsync();
-
-            return result.ToActionResult();
-
-        }*/
-
-        /// <summary>
-        /// Endpoint for reading Products, either all of them or with filters, also sorts and paginates
-        /// </summary>
-        /// <param name="query"></param>
-        /// <returns>Result(PagedResponse(ProductReadDTO))</returns>
-        [HttpGet]
-        public async Task<IActionResult> GetProducts([FromQuery] ProductQueryDTO query)
-        {
-            var result = await _service.GetProductsAsync(query);
 
             return result.ToActionResult();
 
@@ -77,22 +63,6 @@ namespace InventoryManagement.API.Controllers
             return result.ToActionResult();
 
         }
-
-
-        /// <summary>
-        /// Gets a product by a search query
-        /// </summary>
-        /// <param name="query"></param>
-        /// <returns>Result(List(ProducrReadDTO))</returns>
-
-        /*[HttpGet("search")]
-        public async Task<IActionResult> SearchAsync([FromQuery] string query)
-        {
-            var result = await _service.SearchProductsAsync(query);
-
-            return result.ToActionResult();
-
-        }*/
 
         /// <summary>
         /// Endpoint for Updating a Product 

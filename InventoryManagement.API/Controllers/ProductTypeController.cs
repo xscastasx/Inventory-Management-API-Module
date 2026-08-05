@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("product-types")]
+    [Route("api/product-types")]
     public class ProductTypeController : ControllerBase
     {
         private readonly IProductTypeService _service;

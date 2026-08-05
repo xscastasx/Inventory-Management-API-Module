@@ -1,4 +1,6 @@
-﻿namespace InventoryManagement.API.Models
+﻿using InventoryManagement.API.Models.DTOs.Search;
+
+namespace InventoryManagement.API.Models
 {
     public class ProductQueryDTO //DTO that contains the other 3 DTOs for a fully fledged search + sorting
     {

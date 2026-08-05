@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using InventoryManagement.API.Models;
+using InventoryManagement.API.Models.DTOs.Search;
 
 namespace InventoryManagement.API.Validators
 {

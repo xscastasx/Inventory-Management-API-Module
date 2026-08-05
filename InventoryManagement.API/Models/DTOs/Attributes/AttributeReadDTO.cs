@@ -4,6 +4,9 @@ namespace InventoryManagement.API.Models.DTOs.Attributes
 {
     public class AttributeReadDTO
     {
+        public int Id { get; set; }
+        public string Product {  get; set; }
+        public string AttributeDefinition { get; set; }
         public int AttributeDefinitionId { get; set; }
         public string Name { get; set; }
         public AttributeDataType DataType { get; set; }

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InventoryManagement.API.Controllers
 {
     [ApiController]
-    [Route("categories")]
+    [Route("api/categories")]
     public class CategoriesController : ControllerBase
     {
         private readonly ICategoryService _service;

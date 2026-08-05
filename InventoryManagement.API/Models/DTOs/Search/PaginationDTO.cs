@@ -1,4 +1,4 @@
-﻿namespace InventoryManagement.API.Models
+﻿namespace InventoryManagement.API.Models.DTOs.Search
 {
     public class PaginationDTO //DTO for transfering the settings for the desired pagination
     {

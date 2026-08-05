@@ -74,6 +74,7 @@ builder.Services.AddScoped<ICategoryUpdater, CategoryUpdater>();
 builder.Services.AddScoped<IProductTypeUpdater, ProductTypeUpdater>();
 
 builder.Services.AddScoped<ServiceHelpers>();
+builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
