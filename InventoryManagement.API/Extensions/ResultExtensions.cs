@@ -1,4 +1,4 @@
-﻿using InventoryManagement.API.Models.Domain;
+﻿using InventoryManagement.API.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Extensions

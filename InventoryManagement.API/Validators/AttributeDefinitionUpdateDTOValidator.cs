@@ -17,9 +17,6 @@ namespace InventoryManagement.API.Validators
             _message = messageCatalog;
             _rules = attributeDefinitionRules;
 
-            // -----------------------------
-            // NAME (optional update)
-            // -----------------------------
             When(x => x.Name is not null, () =>
             {
                 RuleFor(x => x.Name)
@@ -39,9 +36,6 @@ namespace InventoryManagement.API.Validators
                         .WithMessage(_message.EntityNameExists("AttributeDefinition"));
             });
 
-            // -----------------------------
-            // DATATYPE (optional update)
-            // -----------------------------
             When(x => x.DataType is not null, () =>
             {
                 RuleFor(x => x.DataType)
@@ -50,9 +44,6 @@ namespace InventoryManagement.API.Validators
                         .WithMessage(_message.InvalidEnum("Attribute data"));
             });
 
-            // -----------------------------
-            // IS REQUIRED (optional update)
-            // -----------------------------
             When(x => x.IsRequired.HasValue, () =>
             {
                 RuleFor(x => x.IsRequired)

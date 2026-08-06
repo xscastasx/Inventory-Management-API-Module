@@ -1,6 +1,7 @@
 ﻿using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
 using InventoryManagement.API.Models.DTOs.Attributes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
@@ -22,6 +23,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
         [HttpPost]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Create(AttributeDefinitionCreateDTO dto)
         {
             var result = await _service.CreateAsync(dto);
@@ -44,6 +46,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
         [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _service.GetByIdAsync(id);
@@ -57,6 +60,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="productTypeId"></param>
         /// <returns>A Result(List(AtrributeDefinitionReadDTO))</returns>
         [HttpGet("product-type/{productTypeId:int}")]
+        [Authorize]
         public async Task<IActionResult> GetByProductType(int productTypeId)
         {
             var result = await _service.GetByProductTypeAsync(productTypeId);
@@ -68,6 +72,7 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <returns>A Result(List(AttributeDefinitionDTO))</returns>
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll()
         {
             var result = await _service.GetAllAsync();
@@ -82,6 +87,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
         [HttpPut("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Update(int id, [FromBody] AttributeDefinitionUpdateDTO dto)
         {
             var result = await _service.UpdateAsync(id, dto);
@@ -95,6 +101,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>A Result(bool)</returns>
         [HttpDelete("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _service.DeleteAsync(id);

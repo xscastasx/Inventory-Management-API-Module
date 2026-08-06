@@ -1,4 +1,4 @@
-﻿namespace InventoryManagement.API.Models.Domain
+﻿namespace InventoryManagement.API.Models
 {
     public enum ErrorType
     {

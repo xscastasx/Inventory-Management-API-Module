@@ -4,6 +4,7 @@ using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
+using InventoryManagement.API.Models;
 
 public class AttributeValuesCreationValidator
     : AbstractValidator<AttributeValuesCreationModel>

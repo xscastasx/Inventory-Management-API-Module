@@ -1,4 +1,4 @@
-﻿namespace InventoryManagement.API.Models.Domain
+﻿namespace InventoryManagement.API.Models
 {
     public class Result<T>
     {
@@ -15,6 +15,7 @@
 
         public static Result<T> Success(T value)
         => new Result<T>(true, value, new List<Error>()); //Does it need the list?
+
 
         public static Result<T> Failure(List<Error> errors)
             => new Result<T>(false, default, errors);

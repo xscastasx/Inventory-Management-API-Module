@@ -17,6 +17,10 @@
         string InvalidIds(string entity, IEnumerable<int> ids);
         string MissingRequiredAttributes(IEnumerable<string> names);
         string InvalidEnum(string entity);
+        string InvalidEmail(string email);
+        string PasswordLength(string password, int lenght);
+        string NoMatch(string password);
+        string RegisteredEmail(string email);
     }
 }
 

@@ -2,6 +2,7 @@
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.DTOs.ProductType;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
@@ -23,6 +24,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpPost]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Create(ProductTypeCreateDTO dto)
         {
             var result = await _service.CreateProductTypeAsync(dto); //Variable of type ApiResponse<CategoryReadDTO>
@@ -44,6 +46,7 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <returns>A Result(List(ProductTypeReadDTO))</returns>
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll()
         {
             var result = await _service.GetAllProductTypesAsync();
@@ -57,6 +60,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _service.GetProductTypeByIdAsync(id);
@@ -71,6 +75,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>A Result(ProductTypeReadDTO)</returns>
         [HttpPut("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Update(int id, [FromBody] ProductTypeUpdateDTO dto)
         {
             var result = await _service.UpdateProductTypeAsync(id, dto);
@@ -84,6 +89,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>A Result(bool)</returns>
         [HttpDelete("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _service.DeleteProductTypeAsync(id);

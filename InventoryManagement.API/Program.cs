@@ -10,15 +10,20 @@ using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Interfaces.ProductTypes;
 using InventoryManagement.API.Middleware;
 using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using InventoryManagement.API.Models.DTOs.Categories;
 using InventoryManagement.API.Rules;
 using InventoryManagement.API.Services;
 using InventoryManagement.API.Updaters;
 using InventoryManagement.API.Validators;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Reflection;
+using Microsoft.IdentityModel.Tokens.Experimental;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +43,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Register ALL validators in the assembly
-builder.Services.AddValidatorsFromAssemblyContaining<ProductCreateDTOValidator>(); //FluenValidation registration
+builder.Services.AddValidatorsFromAssemblyContaining<ProductCreateDTOValidator>();//FluenValidation registration
+
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterViewModelValidator>();
 
 
 builder.Services.AddCors(options =>
@@ -49,6 +56,39 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //PostgreSQL DB Registration
+builder.Services.AddDbContext<UsersDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //UsersDbContext registration
+
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => {
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+    options.Password.RequiredLength = 8;
+}).AddEntityFrameworkStores<UsersDbContext>();
+
+var jwt = builder.Configuration.GetSection("Jwt");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        { 
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwt["Issuer"],
+            ValidAudience = jwt["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"])),
+        };
+     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+    {
+        policy.RequireRole("Admin");
+    });
+});
 
 builder.Services.AddSingleton<IMessageCatalog, MessageCatalog>();
 

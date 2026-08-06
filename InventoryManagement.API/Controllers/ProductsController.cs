@@ -2,6 +2,7 @@
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace InventoryManagement.API.Controllers
 {
@@ -22,6 +23,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>Result(ProductReadDTO)</returns>
         [HttpPost]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
         {
             var result = await _service.CreateProductAsync(dto);
@@ -42,6 +44,7 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <returns>Result(ProductReadDTO)</returns>
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAllProducts()
         {
             var result = await _service.GetAllProductAsync();
@@ -56,6 +59,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>Result(ProductReadDTO)</returns>
         [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _service.GetProductByIdAsync(id);
@@ -71,6 +75,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns>Result(ProductReadDTO)</returns>
         [HttpPut("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> Update(int id, ProductUpdateDTO dto) //DTO to Entity
         {
             var result = await _service.UpdateProductAsync(id, dto);
@@ -85,6 +90,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns>Result(bool)</returns>
         [HttpDelete("{id:int}")]
+        [Authorize("AdminOnly")]
         public async Task<IActionResult> DeleteById(int id)
         {
             var result = await _service.DeleteProductAsync(id);

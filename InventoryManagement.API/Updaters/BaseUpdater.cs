@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Interfaces;
-using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Updaters

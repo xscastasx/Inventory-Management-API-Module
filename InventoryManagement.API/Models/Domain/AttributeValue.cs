@@ -1,6 +1,4 @@
-﻿using InventoryManagement.API.Interfaces;
-
-namespace InventoryManagement.API.Models.Domain;
+﻿namespace InventoryManagement.API.Models.Domain;
 
 public class AttributeValue
 {

@@ -1,7 +1,6 @@
 ﻿using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Helpers
 {

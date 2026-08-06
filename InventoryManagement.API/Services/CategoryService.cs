@@ -3,7 +3,6 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Mappers;
 using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Categories;
 using InventoryManagement.API.Validators;
 using Microsoft.AspNetCore.Identity;

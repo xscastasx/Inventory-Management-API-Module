@@ -1,7 +1,7 @@
 ﻿using FluentValidation.Results;
 using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Interfaces;
-using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 public abstract class BaseService
@@ -14,10 +14,6 @@ public abstract class BaseService
         _db = db;
         _message = message;
     }
-
-    // -----------------------------
-    // Result Helpers
-    // -----------------------------
 
     protected Result<T> NotFound<T>(string entityName)
     {
@@ -44,7 +40,7 @@ public abstract class BaseService
         return Result<T>.Failure(errors.ToList());
     }
 
-    protected Result<T> ValidationFailureFromFluent<T>(FluentValidation.Results.ValidationResult validation)
+    protected Result<T> ValidationFailureFromFluent<T>(ValidationResult validation)
     {
         return ValidationFailure<T>(ToDomainErrors(validation.Errors));
     }
@@ -60,11 +56,6 @@ public abstract class BaseService
         );
     }
 
-
-    // -----------------------------
-    // EF Core Helpers
-    // -----------------------------
-
     protected async Task SaveAsync()
     {
         await _db.SaveChangesAsync();
@@ -73,7 +64,6 @@ public abstract class BaseService
     {
         return _db.Set<TEntity>().AsQueryable();
     }
-
 
     protected async Task<Result<TEntity>> FindOrNotFoundAsync<TEntity>(int id)
         where TEntity : class

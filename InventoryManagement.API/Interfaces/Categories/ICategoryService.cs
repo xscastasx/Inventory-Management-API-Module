@@ -1,5 +1,4 @@
 ﻿using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Categories;
 
 namespace InventoryManagement.API.Interfaces.Categories

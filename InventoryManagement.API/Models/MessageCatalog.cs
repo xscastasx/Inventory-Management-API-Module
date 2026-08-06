@@ -1,7 +1,7 @@
 ﻿using InventoryManagement.API.Interfaces;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace InventoryManagement.API.Models.Domain
+namespace InventoryManagement.API.Models
 {
     public class MessageCatalog : IMessageCatalog
     {
@@ -43,5 +43,13 @@ namespace InventoryManagement.API.Models.Domain
 
         public string InvalidEnum(string entity) =>
             $"Invalid {entity} type";
+        public string InvalidEmail(string email) =>
+            $"Invalid {email} format";
+        public string PasswordLength(string password, int lenght) =>
+            $"{password} must be at least {lenght} characters long";
+        public string NoMatch(string password) =>
+            $"{password} do not match";
+        public string RegisteredEmail(string email) =>
+            $"{email} is already registered";
     }
 }

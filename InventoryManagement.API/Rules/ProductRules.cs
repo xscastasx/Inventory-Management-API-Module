@@ -27,33 +27,6 @@ namespace InventoryManagement.API.Rules
             return !await ProductHasStock(productId);
         }
 
-        public async Task<ValidationResult> ValidateProductForCreationAsync(ProductCreateDTO dto)
-        { /*This method validates a couple of things:
-            Name uniqueness
-            Existence of a ProductType (and by definition a Category)
-            If said ProductType has any AttributeDefinition assigned to it (can be tricky as Stock is a system attribute
-            created at the moment of a Product Type creation*/
-
-            var result = new ValidationResult(); //If more than one thing fails, adds all the errors to the ValidationResult object
-
-            var nameExists = await ProductNameExistsAsync(dto.Name);
-            var typeExists = await _productTypeRules.ProductTypeExistsAsync(dto.ProductTypeId);
-            var defsExist = await _productTypeRules.ProductTypeHasDefinitionsAsync(dto.ProductTypeId);
-
-            if (nameExists)
-                result.Errors.Add(_message.EntityNameExists("product"));
-
-            if (!typeExists)
-                result.Errors.Add(_message.EntityNotExists("Product type"));
-
-            if (!defsExist)
-                result.Errors.Add(_message.NoEntityWithEntity("Product type", "attribute definitions"));
-
-            result.IsValid = result.Errors.Count == 0;
-            return result;
-
-        }
-
         public async Task<bool> ProductNameExistsAsync(string name) //Helper to validate if a Product with a given name exists
         {
             return await _db.Products.AnyAsync(p => p.Name == name);

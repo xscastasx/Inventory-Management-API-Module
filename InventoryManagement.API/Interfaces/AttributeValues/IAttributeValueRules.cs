@@ -5,6 +5,5 @@ namespace InventoryManagement.API.Interfaces.AttributeValues
 {
     public interface IAttributeValueRules
     {
-        Task<ValidationResult> ValidateValuesCreationAsync(Product product, List<AttributeValueDTO> dtos);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.DTOs.Search;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
@@ -23,6 +24,7 @@ namespace InventoryManagement.API.Controllers
         /// <param name="dto"></param>
         /// <returns 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> Search([FromQuery] SearchQueryDTO dto)
         {
             if (dto is null)

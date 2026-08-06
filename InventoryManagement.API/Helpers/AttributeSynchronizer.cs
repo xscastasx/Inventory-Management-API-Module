@@ -2,7 +2,7 @@
 using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace InventoryManagement.API.Models.DTOs.Attributes
+namespace InventoryManagement.API.Helpers
 {
     public class AttributeSynchronizer
     {

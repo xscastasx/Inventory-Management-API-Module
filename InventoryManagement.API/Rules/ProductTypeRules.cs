@@ -1,12 +1,8 @@
-﻿using FluentValidation;
-using InventoryManagement.API.Configuration;
+﻿using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Interfaces.ProductTypes;
-using InventoryManagement.API.Models;
-using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 
 namespace InventoryManagement.API.Rules
 {
