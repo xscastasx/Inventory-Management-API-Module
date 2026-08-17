@@ -1,5 +1,6 @@
 ﻿using FluentValidation.Results;
 using InventoryManagement.API.Configuration;
+using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -8,11 +9,13 @@ public abstract class BaseService
 {
     protected readonly AppDbContext _db;
     protected readonly IMessageCatalog _message;
+    protected readonly ServiceHelpers _helper;
 
-    protected BaseService(AppDbContext db, IMessageCatalog message)
+    protected BaseService(AppDbContext db, IMessageCatalog message, ServiceHelpers helper)
     {
         _db = db;
         _message = message;
+        _helper = helper;
     }
 
     protected Result<T> NotFound<T>(string entityName)
@@ -35,26 +38,7 @@ public abstract class BaseService
         var error = Error.BusinessRule(code, message);
         return Result<T>.Failure(new List<Error> { error });
     }
-    protected Result<T> ValidationFailure<T>(IEnumerable<Error> errors)
-    {
-        return Result<T>.Failure(errors.ToList());
-    }
-
-    protected Result<T> ValidationFailureFromFluent<T>(ValidationResult validation)
-    {
-        return ValidationFailure<T>(ToDomainErrors(validation.Errors));
-    }
-
-
-    protected IEnumerable<Error> ToDomainErrors(IEnumerable<ValidationFailure> failures)
-    {
-        return failures.Select(f =>
-            Error.Validation(
-                f.ErrorCode ?? "Validation.Error",
-                f.ErrorMessage
-            )
-        );
-    }
+    
 
     protected async Task SaveAsync()
     {

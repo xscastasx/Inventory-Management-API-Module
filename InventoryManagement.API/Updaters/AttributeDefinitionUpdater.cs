@@ -3,6 +3,7 @@ using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
+using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 
@@ -13,8 +14,8 @@ namespace InventoryManagement.API.Updaters
     {
         private readonly ServiceHelpers _helper;
         public AttributeDefinitionUpdater(AppDbContext db, IValidator<AttributeDefinitionUpdateDTO> validator, IMessageCatalog message, 
-            ServiceHelpers helper)
-            : base(db, validator, message)
+            ServiceHelpers helper, ITenantContext tenant)
+            : base(db, validator, message, tenant)
         {
             _helper = helper;
         }

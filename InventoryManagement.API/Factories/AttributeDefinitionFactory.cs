@@ -1,5 +1,6 @@
 ﻿using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
+using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 
@@ -8,10 +9,12 @@ namespace InventoryManagement.API.Factory
     public class AttributeDefinitionFactory : IAttributeDefinitionFactory
     {
         private readonly ServiceHelpers _helper;
+        private readonly ITenantContext _tenant;
 
-        public AttributeDefinitionFactory(ServiceHelpers helper)
+        public AttributeDefinitionFactory(ServiceHelpers helper, ITenantContext tenant)
         {
             _helper = helper;
+            _tenant = tenant;
         }
         public AttributeDefinition Create(AttributeDefinitionCreateDTO dTO) //This method is for User-Created Attributes
         {
@@ -23,6 +26,7 @@ namespace InventoryManagement.API.Factory
                 MinValue = dTO.MinValue,
                 MaxValue = dTO.MaxValue,
                 ProductTypeId = dTO.ProductTypeId,
+                ClientId = _tenant.ClientId
             };
         }
         public AttributeDefinition CreateSystemStock(int productTypeId) //For now this is only for System-Defined Attribute Stock
@@ -36,6 +40,7 @@ namespace InventoryManagement.API.Factory
                 IsEditable = false,
                 IsSystem = true,
                 MinValue = 0,
+                ClientId= _tenant.ClientId
             };
         }
 

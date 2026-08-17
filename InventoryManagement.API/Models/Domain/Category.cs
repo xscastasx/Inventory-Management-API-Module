@@ -1,10 +1,12 @@
 ﻿using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.Domain;
 
-public class Category : IEntityWithName, IHasId
+public class Category : IEntityWithName, IHasId, ITenantOwned
 {
     public int Id { get; set; } //Mandatory for the Database
     public string Name { get; internal set; } = string.Empty; //The name of the category
+    public Guid ClientId   { get; set; }
+    public Client Client { get; set; }
 
     string IEntityWithName.Name
     {

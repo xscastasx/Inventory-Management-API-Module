@@ -22,11 +22,12 @@ namespace InventoryManagement.API.Services
         private readonly IMessageCatalog _message;
         private readonly ProductTypeCreateDTOValidator _validator;
         private readonly IProductTypeUpdater _updater;
+        private readonly ServiceHelpers _helper;
 
         public ProductTypeService(AppDbContext db,
             IProductTypeFactory factory, IProductTypeRules rules, IAttributeDefinitionFactory attributeDefinitionFactory,
-            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater)
-            : base(db, messageCatalog)
+            IMessageCatalog messageCatalog, ProductTypeCreateDTOValidator validator, IProductTypeUpdater updater, ServiceHelpers helper)
+            : base(db, messageCatalog, helper)
         {
             _db = db;
             _factory = factory;
@@ -35,6 +36,7 @@ namespace InventoryManagement.API.Services
             _message = messageCatalog;
             _validator = validator;
             _updater = updater;
+            _helper = helper;
         }
 
         public async Task<Result<ProductTypeReadDTO?>> CreateProductTypeAsync(ProductTypeCreateDTO dto) 
@@ -42,7 +44,7 @@ namespace InventoryManagement.API.Services
             var validation = await _validator.ValidateAsync(dto);
 
             if (!validation.IsValid)
-                return ValidationFailureFromFluent<ProductTypeReadDTO?>(validation);
+                return _helper.ValidationFailureFromFluent<ProductTypeReadDTO?>(validation);
 
             var productType = _factory.Create(dto);
 

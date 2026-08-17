@@ -4,6 +4,7 @@ using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeValues;
+using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
@@ -16,8 +17,8 @@ namespace InventoryManagement.API.Updaters
         private readonly IAttributeValueService _attributeValueService;
 
         public ProductUpdater(AppDbContext db, IValidator<ProductUpdateDTO> validator, IMessageCatalog message,
-            IAttributeValueService attributeValueService)
-            : base(db, validator, message)
+            IAttributeValueService attributeValueService, ITenantContext tenant)
+            : base(db, validator, message, tenant)
         {
             _attributeValueService = attributeValueService;
         }

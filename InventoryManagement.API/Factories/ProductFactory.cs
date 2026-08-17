@@ -7,6 +7,7 @@ using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
 using Microsoft.EntityFrameworkCore;
+using InventoryManagement.API.Interfaces.Auth;
 
 namespace InventoryManagement.API.Factory
 {
@@ -16,13 +17,15 @@ namespace InventoryManagement.API.Factory
         private readonly IAttributeValueBuilder _builder;
         private readonly IMessageCatalog _message;
         private readonly AttributeValuesCreationValidator _validator;
+        private readonly ITenantContext _tenant;
         public ProductFactory(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message, IAttributeValueRules valueRules,
-            AttributeValuesCreationValidator validator)
+            AttributeValuesCreationValidator validator, ITenantContext tenant)
         {
             _db = db;
             _builder = builder;
             _message = message;
             _validator = validator;
+            _tenant = tenant;
         }
         public async Task<Result<Product>> CreateAsync(ProductCreateDTO dto) //Factory creates a Product
         {
@@ -33,6 +36,7 @@ namespace InventoryManagement.API.Factory
             var product = new Product
             {
                 Name = dto.Name,
+                ClientId = _tenant.ClientId,
                 ProductTypeId = dto.ProductTypeId,
                 AttributeValues = new List<AttributeValue>()
             };
@@ -60,7 +64,8 @@ namespace InventoryManagement.API.Factory
                 {
                     var attributeValue = new AttributeValue
                     {
-                        AttributeDefinitionId = def.Id
+                        AttributeDefinitionId = def.Id,
+                        ClientId = _tenant.ClientId,
                     };
 
                     // Use the builder to assign the user-provided initial stock
@@ -80,7 +85,8 @@ namespace InventoryManagement.API.Factory
 
                 var userAttributeValue = new AttributeValue
                 {
-                    AttributeDefinitionId = def.Id
+                    AttributeDefinitionId = def.Id,
+                    ClientId = _tenant.ClientId
                 };
 
                 _builder.AssignTypedValue(def, dtoValue, userAttributeValue);

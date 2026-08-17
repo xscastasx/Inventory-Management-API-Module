@@ -3,10 +3,12 @@ using System.Diagnostics.Contracts;
 
 namespace InventoryManagement.API.Models.Domain
 {
-    public class ProductType : IEntityWithName, IHasId
+    public class ProductType : IEntityWithName, IHasId, ITenantOwned
     {
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique
+        public Guid ClientId { get; set; }
+        public Client Client { get; set; }
 
         string IEntityWithName.Name
         {

@@ -16,17 +16,20 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
     private readonly IAttributeDefinitionUpdater _updater;
     private readonly AttributeDefinitionCreateDTOValidator _validator;
     private readonly AttributeSynchronizer _sync;
+    private readonly ServiceHelpers _helper;
 
     public AttributeDefinitionService(AppDbContext db,
         IAttributeDefinitionFactory factory, IAttributeDefinitionRules rules, IAttributeDefinitionUpdater updater,
-        IMessageCatalog messageCatalog, AttributeDefinitionCreateDTOValidator validator, AttributeSynchronizer sync)
-        : base(db, messageCatalog)
+        IMessageCatalog messageCatalog, AttributeDefinitionCreateDTOValidator validator, AttributeSynchronizer sync,
+        ServiceHelpers helper)
+        : base(db, messageCatalog, helper)
     {
         _factory = factory;
         _rules = rules;
         _updater = updater;
         _validator = validator;
         _sync = sync;
+        _helper = helper;
     }
 
     public async Task<Result<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
@@ -35,7 +38,7 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         var validation = await _validator.ValidateAsync(dto);
 
         if (!validation.IsValid)
-            return ValidationFailure<AttributeDefinitionReadDTO?>(ToDomainErrors(validation.Errors));
+            return _helper.ValidationFailureFromFluent<AttributeDefinitionReadDTO?>(validation);
 
         var def = _factory.Create(dto);
 

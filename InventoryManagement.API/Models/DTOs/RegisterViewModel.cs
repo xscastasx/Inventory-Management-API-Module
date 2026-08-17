@@ -1,7 +1,8 @@
-﻿namespace InventoryManagement.API.Models.Domain
+﻿namespace InventoryManagement.API.Models.DTOs
 {
     public class RegisterViewModel
     {
+        public string ClientName { get; set; }
         public string Email { get; set; }
         public string Password { get; set; }
         public string ConfirmPassword { get; set; }

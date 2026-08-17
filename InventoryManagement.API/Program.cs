@@ -24,6 +24,9 @@ using System.Reflection;
 using Microsoft.IdentityModel.Tokens.Experimental;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using InventoryManagement.API.Models.DTOs;
+using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Interfaces.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,11 +58,11 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //PostgreSQL DB Registration
+    options.UseNpgsql(builder.Configuration.GetConnectionString("InventoryConnection"))); //PostgreSQL DB Registration
 builder.Services.AddDbContext<UsersDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))); //UsersDbContext registration
+    options.UseNpgsql(builder.Configuration.GetConnectionString("ClientsConnection"))); //UsersDbContext registration
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => {
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => {
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
     options.Password.RequiredLength = 8;
 }).AddEntityFrameworkStores<UsersDbContext>();
@@ -82,19 +85,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
      });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy("AdminOnly", policy =>
-    {
-        policy.RequireRole("Admin");
-    });
-});
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
 
 builder.Services.AddSingleton<IMessageCatalog, MessageCatalog>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantContext, TenantContext>();
 
 builder.Services.AddScoped<IValidator<CategoryUpdateDTO>, CategoryUpdateDTOValidator>();
 builder.Services.AddScoped<IValidator<ProductUpdateDTO>, ProductUpdateDTOValidator>();
 builder.Services.AddScoped<IValidator<AttributeDefinitionUpdateDTO>, AttributeDefinitionUpdateDTOValidator>();
+builder.Services.AddScoped<IValidator<RegisterViewModel>, RegisterViewModelValidator>();
 
 builder.Services.AddScoped<ICategoryRules, CategoryRules>(); 
 builder.Services.AddScoped<IProductTypeRules, ProductTypeRules>();
@@ -124,10 +126,15 @@ builder.Services.AddScoped<AttributeSynchronizer>();
 
 var app = builder.Build();
 
+//using (var scope = app.Services.CreateScope())
+//{
+//    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+//    db.Database.Migrate();
+//}
+
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    await RoleSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.UseCors("AllowAll");

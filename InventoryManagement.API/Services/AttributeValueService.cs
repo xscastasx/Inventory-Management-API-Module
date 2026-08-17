@@ -14,8 +14,8 @@ namespace InventoryManagement.API.Services
         private readonly AppDbContext _db;
         private readonly IAttributeValueBuilder _builder;
 
-        public AttributeValueService(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message) 
-            : base(db, message)
+        public AttributeValueService(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message, ServiceHelpers helper) 
+            : base(db, message, helper)
         {
             _db = db;
             _builder = builder;

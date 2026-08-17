@@ -1,4 +1,5 @@
 ﻿using InventoryManagement.API.Configuration;
+using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Mappers;
@@ -18,10 +19,12 @@ namespace InventoryManagement.API.Services
         private readonly CategoryCreateDTOValidator _validator;
         private readonly IMessageCatalog _message;
         private readonly ICategoryUpdater _updater;
+        private readonly ServiceHelpers _helper;
 
         public CategoryService(AppDbContext db, ICategoryFactory factory, ICategoryRules rules,
-            CategoryCreateDTOValidator createValidator, IMessageCatalog messageCatalog, ICategoryUpdater categoryUpdater)
-            : base(db, messageCatalog)
+            CategoryCreateDTOValidator createValidator, IMessageCatalog messageCatalog, ICategoryUpdater categoryUpdater,
+            ServiceHelpers helper)
+            : base(db, messageCatalog, helper)
         {
             _db = db;
             _factory = factory;
@@ -29,13 +32,14 @@ namespace InventoryManagement.API.Services
             _validator = createValidator;
             _message = messageCatalog;
             _updater = categoryUpdater;
+            _helper = helper;
         }
         public async Task<Result<CategoryReadDTO>> CreateAsync(CategoryCreateDTO dto)
         {
             var validation = await _validator.ValidateAsync(dto); //Validates name duplicates
 
             if (!validation.IsValid)
-                return ValidationFailureFromFluent<CategoryReadDTO>(validation);
+                return _helper.ValidationFailureFromFluent<CategoryReadDTO>(validation);
 
             var category = _factory.Create(dto);
 

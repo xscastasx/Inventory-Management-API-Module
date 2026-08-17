@@ -24,5 +24,8 @@
 
         public static Error BusinessRule(string code, string message)
             => new Error(code, message, ErrorType.BusinessRule);
+
+        public static Error Unauthorized(string code, string message)
+            => new Error(code, message, ErrorType.Unauthorized);
     }
 }

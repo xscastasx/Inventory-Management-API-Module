@@ -3,6 +3,8 @@
 public class AttributeValue
 {
     public int Id { get; set; } //Primary Ket
+    public Guid ClientId { get; set; }
+    public Client Client { get; set; }
 
     public int ProductId { get; set; } //Foreign Key
     public Product Product { get; set; } //Value belong to a Product
