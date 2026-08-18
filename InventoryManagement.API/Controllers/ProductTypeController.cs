@@ -7,17 +7,25 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
 {
+    /// <summary>
+    /// Controller for Product Type
+    /// </summary>
     [ApiController]
     [Route("api/product-types")]
     public class ProductTypeController : ControllerBase
     {
+        #region Fields 
         private readonly IProductTypeService _service;
+        #endregion
 
+        #region Constructors 
         public ProductTypeController(IProductTypeService service)
         {
             _service = service;
         }
+        #endregion
 
+        #region Endpoints  
         /// <summary>
         /// Endpoint for creating a ProductType
         /// </summary>
@@ -96,5 +104,6 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
+        #endregion
     }
 }

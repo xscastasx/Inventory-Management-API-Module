@@ -51,5 +51,7 @@ namespace InventoryManagement.API.Models
             $"{password} do not match";
         public string RegisteredEmail(string email) =>
             $"{email} is already registered";
+        public string TenantMismatch() =>
+            "You cannot modify an entity that belongs to another tenant";
     }
 }

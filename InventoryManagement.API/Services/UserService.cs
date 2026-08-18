@@ -15,16 +15,14 @@ namespace InventoryManagement.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RegisterViewModelValidator _validator;
         private readonly ServiceHelpers _helper;
-        private readonly RoleManager<IdentityRole> _roleManager;
 
         public UserService(UsersDbContext db, UserManager<ApplicationUser> userManager, RegisterViewModelValidator validator, 
-            ServiceHelpers helper, RoleManager<IdentityRole> roleManager)
+            ServiceHelpers helper)
         {
             _userManager = userManager;
             _db = db;
             _validator = validator;
             _helper = helper;
-            _roleManager = roleManager;
         }
 
         public async Task<Result<IdentityResult>> CreateAdminAsync(RegisterViewModel model) //This will create a "superuser" for a company, it is not for general employees!

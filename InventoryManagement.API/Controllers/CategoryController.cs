@@ -1,22 +1,32 @@
-﻿using InventoryManagement.API.Extensions;
+﻿#region Using
+using InventoryManagement.API.Extensions;
 using InventoryManagement.API.Interfaces.Categories;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.DTOs.Categories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+#endregion
 
 namespace InventoryManagement.API.Controllers
 {
+    /// <summary>
+    /// Controller for Categories
+    /// </summary>
     [ApiController]
     [Route("api/categories")]
     public class CategoriesController : ControllerBase
     {
+        #region Fields
         private readonly ICategoryService _service;
+        #endregion
 
+        #region Constructor 
         public CategoriesController(ICategoryService service)
         {
             _service = service; //Injecting the Category Service (via the ICategoryService interface)
         }
+        #endregion
+        #region Endpoints 
         /// <summary>
         /// Endpoint for creating a "Category"
         /// </summary>
@@ -39,6 +49,7 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
+
         /// <summary>
         /// Endpoint for Reading ALL Categories
         /// </summary>
@@ -47,10 +58,11 @@ namespace InventoryManagement.API.Controllers
         [Authorize]
         public async Task<IActionResult> GetAll()
         {
-            var result = await _service.GetCategoriesAsync(); //Variable of type ApiResponse<List<CategoryReadDTO>>
+            var result = await _service.GetCategoriesAsync();
 
             return result.ToActionResult();
         }
+
         /// <summary>
         /// Endpoint for Reading a category by it's ID
         /// </summary>
@@ -60,10 +72,11 @@ namespace InventoryManagement.API.Controllers
         [Authorize]
         public async Task<IActionResult> GetById(int id)
         {
-            var result = await _service.GetCategoryByIdAsync(id); //Variable of type ApiResponse<CategoryReadDTO>
+            var result = await _service.GetCategoryByIdAsync(id); 
 
             return result.ToActionResult();
         }
+
         /// <summary>
         /// Endpoint for Updating a Category with a given ID and Optional fields
         /// </summary>
@@ -74,11 +87,12 @@ namespace InventoryManagement.API.Controllers
         [Authorize("AdminOnly")]
         public async Task<IActionResult> UpdateCategory(int id, [FromBody] CategoryUpdateDTO dto)
         {
-            var result = await _service.UpdateCategoryAsync(id, dto); //Variable of type ApiResponse<CategoryReadDTO>
+            var result = await _service.UpdateCategoryAsync(id, dto);
 
             return result.ToActionResult();
 
         }
+
         /// <summary>
         /// Endpoint for Deleating a category
         /// </summary>
@@ -88,10 +102,10 @@ namespace InventoryManagement.API.Controllers
         [Authorize("AdminOnly")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            var result = await _service.DeleteCategoryAsync(id); //Variable of type ApiResponse<bool>
+            var result = await _service.DeleteCategoryAsync(id); 
 
             return result.ToActionResult();
         }
-        
+        #endregion
     }
 }

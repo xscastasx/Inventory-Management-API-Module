@@ -35,7 +35,7 @@ namespace InventoryManagement.API.Updaters
             {
                 var error = Error.Unauthorized(
                     "Tenant.Mismatch",
-                    "You cannot modify an entity that belongs to another client."
+                    _message.TenantMismatch()
                 );
 
                 return Result<TEntity>.Failure(new List<Error> { error });

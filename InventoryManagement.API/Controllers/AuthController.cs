@@ -19,10 +19,10 @@ namespace InventoryManagement.API.Controllers
             _service = service;
         }
         /// <summary>
-        /// Endpoint for creating an user
+        /// Endpoint for creating an admin user
         /// </summary>
         /// <param name="model"></param>
-        /// <returns></returns>
+        /// <returns>Result.IdentityResult</returns>
         [HttpPost]
         public async Task<IActionResult> CreateAdminUser([FromBody] RegisterViewModel model)
         {

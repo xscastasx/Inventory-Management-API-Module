@@ -21,6 +21,7 @@
         string PasswordLength(string password, int lenght);
         string NoMatch(string password);
         string RegisteredEmail(string email);
+        string TenantMismatch();
     }
 }
 
