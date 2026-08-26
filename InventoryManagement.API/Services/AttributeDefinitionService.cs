@@ -8,16 +8,21 @@ using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
 
-
+/// <summary>
+/// Service for the Attribute Definitions
+/// </summary>
 public class AttributeDefinitionService : BaseService, IAttributeDefinitionService
 {
+    #region Fields
     private readonly IAttributeDefinitionFactory _factory;
     private readonly IAttributeDefinitionRules _rules;
     private readonly IAttributeDefinitionUpdater _updater;
     private readonly AttributeDefinitionCreateDTOValidator _validator;
     private readonly AttributeSynchronizer _sync;
     private readonly ServiceHelpers _helper;
+    #endregion
 
+    #region Constructor
     public AttributeDefinitionService(AppDbContext db,
         IAttributeDefinitionFactory factory, IAttributeDefinitionRules rules, IAttributeDefinitionUpdater updater,
         IMessageCatalog messageCatalog, AttributeDefinitionCreateDTOValidator validator, AttributeSynchronizer sync,
@@ -31,10 +36,18 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         _sync = sync;
         _helper = helper;
     }
+    #endregion
 
+    #region Methods
+
+    /// <summary>
+    /// Method for Creating an Attribute Definition
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns>A Result.AttributeDefinitionReadDTO</returns>
     public async Task<Result<AttributeDefinitionReadDTO?>> CreateAsync(AttributeDefinitionCreateDTO dto)
     {
-
+        //FluentValidation validator
         var validation = await _validator.ValidateAsync(dto);
 
         if (!validation.IsValid)
@@ -52,6 +65,10 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         return Result<AttributeDefinitionReadDTO?>.Success(dtoRead);
     }
 
+    /// <summary>
+    /// Method that gets All the Attribute Definitions
+    /// </summary>
+    /// <returns>A Result.List.AttributeDefinitionReadDTO</returns>
     public async Task<Result<List<AttributeDefinitionReadDTO?>>> GetAllAsync()
     {
        var results = await Query<AttributeDefinition>().Include(d => d.ProductType).ToListAsync();
@@ -61,7 +78,11 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         return Result<List<AttributeDefinitionReadDTO?>>.Success(dtoList);
     }
 
-
+    /// <summary>
+    /// Method for getting an Attribute Definition by it's ID
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns>A Result.AttributeDefinitionReadDTO</returns>
     public async Task<Result<AttributeDefinitionReadDTO?>> GetByIdAsync(int id)
     {
         var results = await Query<AttributeDefinition>()
@@ -76,6 +97,11 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         return Result<AttributeDefinitionReadDTO?>.Success(dtoRead);
     }
 
+    /// <summary>
+    /// Method for getting all the Attribute Definitions for a Product Type
+    /// </summary>
+    /// <param name="productTypeId"></param>
+    /// <returns>a Result.List.AttributeDefinitionReadDTO</returns>
     public async Task<Result<List<AttributeDefinitionReadDTO>>> GetByProductTypeAsync(int productTypeId)
     {
         var results = await Query<AttributeDefinition>()
@@ -84,14 +110,20 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
 
         if (results.Count == 0) //For when a ProductType doesn't contain that AttributeDefinition
             return BusinessRule<List<AttributeDefinitionReadDTO>>(
-    "ProductType.HasNo.AttributeDefinition",
-    _message.NoEntityWithEntity("product types", "attribute definition"));
+            "ProductType", "HasNo.AttributeDefinition",
+            _message.NoEntityWithEntity("product types", "attribute definition"));
 
         var dtoRead = results.Select(AttributeDefinitionMapper.ToReadDTO).ToList();
 
         return Result<List<AttributeDefinitionReadDTO>>.Success(dtoRead);
     }
 
+    /// <summary>
+    /// Method for updating an Attribute Definition
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="dto"></param>
+    /// <returns>A Result.AttributeDefinitionReadDTO</returns>
     public async Task<Result<AttributeDefinitionReadDTO?>> UpdateAsync(int id, AttributeDefinitionUpdateDTO dto)
     {
         var entity = await Query<AttributeDefinition>().Include(d => d.ProductType).FirstOrDefaultAsync(d => d.Id == id) ;
@@ -110,8 +142,11 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         return Result<AttributeDefinitionReadDTO?>.Success(dtoRead);
     }
 
-
-    // DELETE
+    /// <summary>
+    /// Method for deleting an Attribute Definition
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns>A Result.Bool</returns>
     public async Task<Result<bool>> DeleteAsync(int id)
     {
         var entity = await FindOrNotFoundAsync<AttributeDefinition>(id);
@@ -124,10 +159,12 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         switch (rule)
         {
             case DeleteDefinitionResult.IsSystem:
-                return Conflict<bool>("AttributeDefinition.IsSystem", _message.SystemCannotDelete("attribute definition"));
+                return Conflict<bool>("AttributeDefinition", "IsSystem", 
+                    _message.SystemCannotDelete("attribute definition"));
 
             case DeleteDefinitionResult.HasAssignedValues:
-                return BusinessRule<bool>("AttributeDefinition.HasValues", _message.HasAssignedValues("Attribute definition", "attribute values"));
+                return BusinessRule<bool>("AttributeDefinition", "HasValues", 
+                    _message.HasAssignedValues("Attribute definition", "attribute values"));
 
             case DeleteDefinitionResult.CanDelete:
                 _db.AttributeDefinitions.Remove(entity.Value);
@@ -137,7 +174,7 @@ public class AttributeDefinitionService : BaseService, IAttributeDefinitionServi
         }
 
         //This should never trigger
-        return Conflict<bool>("Unknown.Error", "An unknown error ocurred.");
-
+        return Conflict<bool>("Unknown", "Error", "An unknown error ocurred.");
+    #endregion
     }
 }

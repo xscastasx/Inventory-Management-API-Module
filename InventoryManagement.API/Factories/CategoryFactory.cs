@@ -5,15 +5,29 @@ using InventoryManagement.API.Models;
 
 namespace InventoryManagement.API.Factory
 {
+    /// <summary>
+    /// Factory for Category
+    /// </summary>
     public class CategoryFactory : ICategoryFactory
     {
+        #region Fields
         private readonly ITenantContext _tenant;
+        #endregion
+
+        #region Constructor
         public CategoryFactory(ITenantContext tenant)
         {
             _tenant = tenant;
         }
+        #endregion
 
-        public Category Create(CategoryCreateDTO dto) //Factory for handling categories creation
+        #region Methods
+        /// <summary>
+        /// Method for creating a Category
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns>A Category</returns>
+        public Category Create(CategoryCreateDTO dto)
         {
             return new Category
             {
@@ -21,5 +35,6 @@ namespace InventoryManagement.API.Factory
                 ClientId = _tenant.ClientId
             };
         }
+        #endregion
     }
 }

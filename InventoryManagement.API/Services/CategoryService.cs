@@ -101,7 +101,6 @@ namespace InventoryManagement.API.Services
             if (entity is null)
             {
                 return NotFound<CategoryReadDTO?>("Category");
-                return Result<CategoryReadDTO?>.Failure(entity.Errors);
             }
 
             var category = entity.Value;
@@ -127,10 +126,11 @@ namespace InventoryManagement.API.Services
                 return Result<bool>.Failure(entity.Errors);
 
             if (!await _rules.CanDeleteAsync(id))
-                return BusinessRule<bool>("Category.DeleteNotAllowed", _message.HasAssignedValues("Category", "product types"));
+                return BusinessRule<bool>("Category", "DeleteNotAllowed", 
+                    _message.HasAssignedValues("Category", "product types"));
            
 
-            base._db.Categories.Remove(entity.Value);
+            _db.Categories.Remove(entity.Value);
             await SaveAsync();
 
             return Result<bool>.Success(true);

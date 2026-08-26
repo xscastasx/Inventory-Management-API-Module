@@ -6,23 +6,31 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
 {
+    /// <summary>
+    /// Controller for Search
+    /// </summary>
     [ApiController]
     [Route("api/search")]
     public class SearchController : ControllerBase
     {
+        #region Fields
         private readonly ISearchService _service;
+        #endregion
 
+        #region Constructor
         public SearchController(ISearchService searchService)
         {
             _service = searchService;
         }
+        #endregion
 
+        #region Endpoints
         /// <summary>
         /// Performs a multi-entity search across Categories, ProductTypes,
         /// AttributeDefinitions, Products, and AttributeValues.
         /// </summary>
         /// <param name="dto"></param>
-        /// <returns 
+        /// <returns>Result.T</returns> 
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> Search([FromQuery] SearchQueryDTO dto)
@@ -34,6 +42,6 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
-
+        #endregion
     }
 }

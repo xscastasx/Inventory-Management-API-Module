@@ -2,8 +2,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+/// <summary>
+/// Set-up the Database Table for Attribute Values
+/// </summary>
 public class AttributeValueConfiguration : IEntityTypeConfiguration<AttributeValue>
 {
+    #region Methods
+    /// <summary>
+    /// Configure the Attribute Value table
+    /// </summary>
+    /// <param name="builder"></param>
     public void Configure(EntityTypeBuilder<AttributeValue> builder)
     {
         builder.Property(av => av.Value)
@@ -22,4 +30,5 @@ public class AttributeValueConfiguration : IEntityTypeConfiguration<AttributeVal
             .HasColumnType("timestamp")
             .IsRequired(false);
     }
+    #endregion
 }

@@ -2,8 +2,12 @@
 
 namespace InventoryManagement.API.Models.DTOs.Attributes
 {
+    /// <summary>
+    /// DTO used for Reading an Attribute Value
+    /// </summary>
     public class AttributeReadDTO
     {
+        #region Properties
         public int Id { get; set; }
         public string Product {  get; set; }
         public string AttributeDefinition { get; set; }
@@ -15,6 +19,7 @@ namespace InventoryManagement.API.Models.DTOs.Attributes
         public decimal? ValueNumber { get; set; }
         public bool? ValueBoolean { get; set; }
         public DateTime? ValueDate { get; set; }
+        #endregion
     }
 
 }

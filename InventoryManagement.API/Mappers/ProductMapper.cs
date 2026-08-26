@@ -5,9 +5,18 @@ using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Mappers
 {
+    /// <summary>
+    /// Maps a Product, including the AttributeValues of said Product
+    /// </summary>
     public static class ProductMapper
     {
-        public static ProductReadDTO ToReadDTO(Product p) //Maps from entity to DTO for Controller
+        #region Methods
+        /// <summary>
+        /// Method for mapping a Product to a ProductReadDTO
+        /// </summary>
+        /// <param name="p"></param>
+        /// <returns>A ProductReadDTO</returns>
+        public static ProductReadDTO ToReadDTO(Product p)
         {
             return new ProductReadDTO
             {
@@ -27,6 +36,11 @@ namespace InventoryManagement.API.Mappers
             };
         }
 
+        /// <summary>
+        /// Maps an AttibuteValue to a AttributeValueDTO, used for the List in the Product mapping
+        /// </summary>
+        /// <param name="v"></param>
+        /// <returns>An AttributeValueDTO</returns>
         private static AttributeValueDTO MapAttributeValue(AttributeValue v)
         {
             var dto = new AttributeValueDTO
@@ -57,8 +71,6 @@ namespace InventoryManagement.API.Mappers
 
             return dto;
         }
-
-
-
+        #endregion
     }
 }

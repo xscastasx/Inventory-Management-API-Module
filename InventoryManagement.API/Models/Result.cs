@@ -1,5 +1,9 @@
 ﻿namespace InventoryManagement.API.Models
 {
+    /// <summary>
+    /// Custom Result class
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class Result<T>
     {
         #region Properties

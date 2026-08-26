@@ -5,7 +5,9 @@ namespace InventoryManagement.API.Interfaces.AttributeDefinitions
 {
     public interface IAttributeDefinitionRules
     {
-        Task<bool> AttributeNameExistsAsync(int productTypeId, string name, int? excludeId = null); //Abstract rule 
+        #region Methods
+        Task<bool> AttributeNameExistsAsync(int productTypeId, string name, Guid tenantId, int? excludeId = null); //Abstract rule 
         Task<DeleteDefinitionResult> CanDeleteAsync(int definitionId);
+        #endregion
     }
 }

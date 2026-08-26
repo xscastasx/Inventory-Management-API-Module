@@ -4,8 +4,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace InventoryManagement.API.Configuration
 {
+    /// <summary>
+    /// Set-up the Attribute Definition tables
+    /// </summary>
     public class AttributeDefinitionConfiguration : IEntityTypeConfiguration<AttributeDefinition>
     {
+        #region Methods
+        /// <summary>
+        /// Configures the Attribute Definition table
+        /// </summary>
+        /// <param name="builder"></param>
         public void Configure(EntityTypeBuilder<AttributeDefinition> builder)
         {
             builder.ToTable("AttributeDefinitions");
@@ -27,5 +35,6 @@ namespace InventoryManagement.API.Configuration
                    .HasForeignKey(a => a.ProductTypeId)
                    .OnDelete(DeleteBehavior.Cascade);
         }
-    }
+        #endregion 
+    } 
 }

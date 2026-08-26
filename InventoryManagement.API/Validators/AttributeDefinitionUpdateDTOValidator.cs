@@ -1,21 +1,30 @@
 ﻿using FluentValidation;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeDefinitions;
+using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Models.Domain;
 using InventoryManagement.API.Models.DTOs.Attributes;
-using System.Data;
 
 namespace InventoryManagement.API.Validators
 {
+    /// <summary>
+    /// Fluent Validator for AttributeDefinitionUpdateDTO
+    /// </summary>
     public class AttributeDefinitionUpdateDTOValidator : AbstractValidator<AttributeDefinitionUpdateDTO>
     {
+        #region Fields
         private readonly IMessageCatalog _message;
         private readonly IAttributeDefinitionRules _rules;
+        private readonly ITenantContext _tenant;
+        #endregion
 
-        public AttributeDefinitionUpdateDTOValidator(IMessageCatalog messageCatalog, IAttributeDefinitionRules attributeDefinitionRules)
+        #region Constructor
+        public AttributeDefinitionUpdateDTOValidator(IMessageCatalog messageCatalog, 
+            IAttributeDefinitionRules attributeDefinitionRules, ITenantContext tenant)
         {
             _message = messageCatalog;
             _rules = attributeDefinitionRules;
+            _tenant = tenant;
 
             When(x => x.Name is not null, () =>
             {
@@ -29,6 +38,7 @@ namespace InventoryManagement.API.Validators
                         return !await _rules.AttributeNameExistsAsync(
                             dto.ProductTypeId,
                             name,
+                            _tenant.ClientId,
                             dto.Id
                         );
                     })
@@ -52,6 +62,6 @@ namespace InventoryManagement.API.Validators
                         .WithMessage(_message.EmptyString("Attribute definition"));
             });
         }
-
+        #endregion
     }
 }

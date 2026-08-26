@@ -5,17 +5,20 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models.DTOs.Attributes;
 using Microsoft.EntityFrameworkCore;
 using InventoryManagement.API.Models;
+using InventoryManagement.API.Interfaces.AttributeValues;
 
 public class AttributeValuesCreationValidator
     : AbstractValidator<AttributeValuesCreationModel>
 {
     private readonly AppDbContext _db;
     private readonly IMessageCatalog _message;
+    private readonly IAttributeValueService _service;
 
-    public AttributeValuesCreationValidator(AppDbContext db, IMessageCatalog message)
+    public AttributeValuesCreationValidator(AppDbContext db, IMessageCatalog message, IAttributeValueService service)
     {
         _db = db;
         _message = message;
+        _service = service;
 
         RuleFor(x => x)
             .MustAsync(HaveValidDefinitions)
@@ -30,9 +33,6 @@ public class AttributeValuesCreationValidator
                 GetMissingRequired(model)
             ));
     }
-
-    // Validation Logic
-
 
     private async Task<bool> HaveValidDefinitions(
         AttributeValuesCreationModel model,
@@ -51,8 +51,6 @@ public class AttributeValuesCreationValidator
 
         return !GetMissingRequired(model).Any();
     }
-
-    // Helper methods
 
     private async Task<List<AttributeDefinition>> LoadDefinitionsAsync(int productTypeId)
     {

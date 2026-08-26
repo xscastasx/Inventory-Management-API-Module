@@ -5,10 +5,17 @@ using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 namespace InventoryManagement.API.Validators
 {
+    /// <summary>
+    /// Fluent Validator for Category Create DTO
+    /// </summary>
     public class CategoryCreateDTOValidator : AbstractValidator<CategoryCreateDTO>
     {
+        #region Fields
         private readonly AppDbContext _db;
         private readonly IMessageCatalog _message;
+        #endregion
+
+        #region Constructor
         public CategoryCreateDTOValidator(AppDbContext db, IMessageCatalog messageCatalog)
         {
             _db = db;
@@ -23,6 +30,6 @@ namespace InventoryManagement.API.Validators
             .WithErrorCode("Category.Name.Exists")
             .WithMessage(_message.EntityNameExists("Category"));
         }
+        #endregion
     }
-
 }

@@ -3,15 +3,23 @@ using InventoryManagement.API.Models.DTOs.Search;
 
 namespace InventoryManagement.API.Validators
 {
+    /// <summary>
+    /// Fluent Validation for Search Sort DTO
+    /// </summary>
     public class SearchSortDTOValidator : AbstractValidator<SearchSortDTO>
     {
+        #region Fields
         private static readonly string[] AllowedSortFields =
         {
         "name",
         "category",
-        "producttype"
-    };
+        "producttype",
+        "product",
+        "definition"
+        };
+        #endregion
 
+        #region Constructor
         public SearchSortDTOValidator()
         {
             RuleFor(x => x.SortBy)
@@ -22,5 +30,6 @@ namespace InventoryManagement.API.Validators
                 .NotNull()
                 .WithMessage("SortDescending must be specified.");
         }
+        #endregion
     }
 }

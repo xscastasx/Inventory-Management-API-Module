@@ -26,6 +26,7 @@ namespace InventoryManagement.API.Controllers
             _service = service; //Injecting the Category Service (via the ICategoryService interface)
         }
         #endregion
+
         #region Endpoints 
         /// <summary>
         /// Endpoint for creating a "Category"

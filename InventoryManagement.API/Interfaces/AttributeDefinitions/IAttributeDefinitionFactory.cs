@@ -5,7 +5,9 @@ namespace InventoryManagement.API.Interfaces.AttributeDefinitions
 {
     public interface IAttributeDefinitionFactory
     {
-        AttributeDefinition Create(AttributeDefinitionCreateDTO dto); //Abstract method for Creating an AttributeDefinition
-        AttributeDefinition CreateSystemStock(int productTypeId); //Abstract method for Creating System Attributes, only stock for now
+        #region Methods
+        AttributeDefinition Create(AttributeDefinitionCreateDTO dto);
+        AttributeDefinition CreateSystemDefinition(int productTypeId);
+        #endregion
     }
 }

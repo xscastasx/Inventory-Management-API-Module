@@ -1,7 +1,12 @@
 ﻿namespace InventoryManagement.API.Models
 {
-    public class CategoryCreateDTO //DTO for Creating a category
+    /// <summary>
+    /// DTO used when Creating a Category
+    /// </summary>
+    public class CategoryCreateDTO
     {
+        #region Properties
         public string Name { get; set; } = string.Empty;
+        #endregion
     }
 }

@@ -1,8 +1,12 @@
 ﻿namespace InventoryManagement.API.Models.Domain;
 
+/// <summary>
+/// Class that defines the Attribute Value model
+/// </summary>
 public class AttributeValue
 {
-    public int Id { get; set; } //Primary Ket
+    #region Properties 
+    public int Id { get; set; } //Primary Key
     public Guid ClientId { get; set; }
     public Client Client { get; set; }
 
@@ -17,4 +21,5 @@ public class AttributeValue
     public decimal? ValueNumber { get; set; }
     public bool? ValueBoolean { get; set; }
     public DateTime? ValueDate { get; set; }
+    #endregion
 }

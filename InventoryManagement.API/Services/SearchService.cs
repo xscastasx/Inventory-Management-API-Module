@@ -9,6 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
+    /// <summary>
+    /// Service for Search
+    /// </summary>
     public class SearchService : BaseService, ISearchService
     {
         #region Fields 

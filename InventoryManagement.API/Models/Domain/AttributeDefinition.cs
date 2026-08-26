@@ -2,10 +2,14 @@
 
 namespace InventoryManagement.API.Models.Domain
 {
+    /// <summary>
+    /// Class that defines the Attribute Definitions
+    /// </summary>
     public class AttributeDefinition : IEntityWithName, IHasId, ITenantOwned
     {
-        public int Id { get; set; }
-        public string Name { get; internal set; } = string.Empty; //Name is required
+        #region Properties
+        public int Id { get; set; } 
+        public string Name { get; internal set; } = string.Empty;
         public Guid ClientId { get; set; }
         public Client Client { get; set; }
 
@@ -23,6 +27,7 @@ namespace InventoryManagement.API.Models.Domain
 
         public int ProductTypeId { get; set; } //Foreign key to a ProductTypeId
         public ProductType? ProductType { get; set; } //An Attribute Definition belongs to a Product Type
+        #endregion 
     }
 
 }

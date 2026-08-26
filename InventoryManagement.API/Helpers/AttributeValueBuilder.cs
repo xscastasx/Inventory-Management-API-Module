@@ -1,11 +1,23 @@
 ﻿using InventoryManagement.API.Exceptions;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Models.Domain;
+using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Helpers
 {
+    /// <summary>
+    /// Helper for wrapping Attribute Values in a manageable way
+    /// </summary>
     public class AttributeValueBuilder : IAttributeValueBuilder
     {
+        /// <summary>
+        /// Method for assigning the DataType from the text version to the enum DataType
+        /// </summary>
+        /// <param name="def"></param>
+        /// <param name="dto"></param>
+        /// <param name="value"></param>
+        /// <exception cref="BadRequestException"></exception>
+        /// <exception cref="NotSupportedException"></exception>
         public void AssignTypedValue(AttributeDefinition def, AttributeValueDTO dto, AttributeValue value)
         {
             switch (def.DataType)

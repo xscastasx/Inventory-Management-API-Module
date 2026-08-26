@@ -6,17 +6,31 @@ using InventoryManagement.API.Models.DTOs.Attributes;
 
 namespace InventoryManagement.API.Factory
 {
+    /// <summary>
+    /// Factory for Attribute Definition
+    /// </summary>
     public class AttributeDefinitionFactory : IAttributeDefinitionFactory
     {
+        #region Fields
         private readonly ServiceHelpers _helper;
         private readonly ITenantContext _tenant;
+        #endregion
 
+        #region Constructor
         public AttributeDefinitionFactory(ServiceHelpers helper, ITenantContext tenant)
         {
             _helper = helper;
             _tenant = tenant;
         }
-        public AttributeDefinition Create(AttributeDefinitionCreateDTO dTO) //This method is for User-Created Attributes
+        #endregion
+
+        #region Methods
+        /// <summary>
+        /// Method for user defined Attribute Definitions
+        /// </summary>
+        /// <param name="dTO"></param>
+        /// <returns>An Attribute Definition</returns>
+        public AttributeDefinition Create(AttributeDefinitionCreateDTO dTO) 
         {
             return new AttributeDefinition
             {
@@ -29,7 +43,13 @@ namespace InventoryManagement.API.Factory
                 ClientId = _tenant.ClientId
             };
         }
-        public AttributeDefinition CreateSystemStock(int productTypeId) //For now this is only for System-Defined Attribute Stock
+
+        /// <summary>
+        /// Method for System attributes
+        /// </summary>
+        /// <param name="productTypeId"></param>
+        /// <returns></returns>
+        public AttributeDefinition CreateSystemDefinition(int productTypeId)
         {
             return new AttributeDefinition
             {
@@ -43,8 +63,7 @@ namespace InventoryManagement.API.Factory
                 ClientId= _tenant.ClientId
             };
         }
-
-
+        #endregion
     }
 }
 

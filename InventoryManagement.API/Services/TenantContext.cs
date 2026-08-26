@@ -4,13 +4,18 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InventoryManagement.API.Services
 {
+    /// <summary>
+    /// Class for passing the current Tenant Context accessing the DB
+    /// </summary>
     public class TenantContext : ITenantContext
     {
+        #region Fields
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager;
-
         private ApplicationUser _cachedUser;
+        #endregion
 
+        #region Constructor
         public TenantContext(
             IHttpContextAccessor httpContextAccessor,
             UserManager<ApplicationUser> userManager)
@@ -18,7 +23,9 @@ namespace InventoryManagement.API.Services
             _httpContextAccessor = httpContextAccessor;
             _userManager = userManager;
         }
+        #endregion
 
+        #region Properties
         public ApplicationUser CurrentUser
         {
             get
@@ -34,5 +41,6 @@ namespace InventoryManagement.API.Services
         }
 
         public Guid ClientId => CurrentUser.ClientId;
+        #endregion
     }
 }

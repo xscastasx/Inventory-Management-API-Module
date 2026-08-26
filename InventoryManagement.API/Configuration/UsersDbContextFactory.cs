@@ -3,8 +3,17 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace InventoryManagement.API.Configuration
 {
+    /// <summary>
+    /// Factory to help the builder when building the UsersDbContext
+    /// </summary>
     public class UsersDbContextFactory : IDesignTimeDbContextFactory<UsersDbContext>
     {
+        #region Methods
+        /// <summary>
+        /// Method for creating the DbContext for the UsersDb
+        /// </summary>
+        /// <param name="args"></param>
+        /// <returns></returns>
         public UsersDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<UsersDbContext>();
@@ -15,5 +24,6 @@ namespace InventoryManagement.API.Configuration
 
             return new UsersDbContext(optionsBuilder.Options);
         }
+        #endregion
     }
 }

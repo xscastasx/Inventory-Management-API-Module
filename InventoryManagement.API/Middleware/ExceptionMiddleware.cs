@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace InventoryManagement.API.Middleware
 {
-    public class ExceptionMiddleware //Middleware for handling exceptiosn
+    public class ExceptionMiddleware 
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionMiddleware> _logger;

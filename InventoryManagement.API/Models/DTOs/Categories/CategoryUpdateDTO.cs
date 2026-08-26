@@ -2,9 +2,13 @@
 
 namespace InventoryManagement.API.Models.DTOs.Categories
 {
-    public class CategoryUpdateDTO : IHasNameUpdate //DTO for Updating a category
+    /// <summary>
+    /// DTO used when Updating a Category
+    /// </summary>
+    public class CategoryUpdateDTO : IHasNameUpdate
     {
+        #region Properties
         public string? Name { get; set; }
-
+        #endregion
     }
 }

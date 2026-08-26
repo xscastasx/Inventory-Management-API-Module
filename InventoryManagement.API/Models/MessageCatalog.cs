@@ -3,8 +3,12 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace InventoryManagement.API.Models
 {
+    /// <summary>
+    /// Message catalog in English
+    /// </summary>
     public class MessageCatalog : IMessageCatalog
     {
+        #region Methods
         public string EntityNotExists(string entity) =>
             $"No {entity} exists.";
 
@@ -32,6 +36,9 @@ namespace InventoryManagement.API.Models
 
         public string EmptyString(string entity) =>
             $"{entity} cannot be empty";
+
+        public string EmptyId(string entity) =>
+            $"{entity} Id cannot be empty";
         public string NoResults(string entity) =>
             $"No {entity} match your search";
 
@@ -53,5 +60,9 @@ namespace InventoryManagement.API.Models
             $"{email} is already registered";
         public string TenantMismatch() =>
             "You cannot modify an entity that belongs to another tenant";
+
+        public string TenantMismatchConflict(string entity) =>
+            $"This {entity} belongs to another client";
+        #endregion
     }
 }

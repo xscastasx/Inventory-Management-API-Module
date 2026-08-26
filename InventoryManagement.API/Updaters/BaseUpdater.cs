@@ -8,14 +8,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Updaters
 {
+    /// <summary>
+    /// A Base Updater from where all other updaters inherit
+    /// </summary>
+    /// <typeparam name="TEntity"></typeparam>
+    /// <typeparam name="TUpdateDTO"></typeparam>
     public abstract class BaseUpdater<TEntity, TUpdateDTO>
     where TEntity : class, IEntityWithName, ITenantOwned
     {
+        #region Fields
         protected readonly ITenantContext _tenant;
         protected readonly AppDbContext _db;
         protected readonly IValidator<TUpdateDTO> _validator;
         protected readonly IMessageCatalog _message;
+        #endregion
 
+        #region Constructor
         protected BaseUpdater(
             AppDbContext db,
             IValidator<TUpdateDTO> validator,
@@ -27,7 +35,16 @@ namespace InventoryManagement.API.Updaters
             _message = messageCatalog;
             _tenant = tenant;
         }
+        #endregion
 
+        #region Methods
+
+        /// <summary>
+        /// Method for applying updates
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <param name="dto"></param>
+        /// <returns>Result.TEntity</returns>
         public async Task<Result<TEntity>> ApplyUpdatesAsync(TEntity entity, TUpdateDTO dto)
         {
             // 0. Tenant ownership check
@@ -79,6 +96,11 @@ namespace InventoryManagement.API.Updaters
             return Result<TEntity>.Success(entity);
         }
 
+        /// <summary>
+        /// Checks if the dto implements the IHasNameUpdate Interface and applies the name update
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <param name="dto"></param>
         protected virtual void ApplySharedUpdates(TEntity entity, TUpdateDTO dto)
         {
             if (dto is IHasNameUpdate nameDto && nameDto.Name is not null)
@@ -87,6 +109,12 @@ namespace InventoryManagement.API.Updaters
             }
         }
 
+        /// <summary>
+        /// Overridable method that applies updates specific to each entity
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <param name="dto"></param>
         protected abstract void ApplyEntitySpecificUpdates(TEntity entity, TUpdateDTO dto);
+        #endregion
     }
 }

@@ -4,9 +4,16 @@ using InventoryManagement.API.Models.DTOs.ProductType;
 
 namespace InventoryManagement.API.Validators
 {
+    /// <summary>
+    /// Fluent Validation for Product Type Update DTO
+    /// </summary>
     public class ProductTypeUpdateDTOValidator : AbstractValidator<ProductTypeUpdateDTO>
     {
+        #region Fields
         private readonly IMessageCatalog _message;
+        #endregion
+
+        #region Constructor
         public ProductTypeUpdateDTOValidator(IMessageCatalog messageCatalog)
         {
             _message = messageCatalog;
@@ -18,6 +25,7 @@ namespace InventoryManagement.API.Validators
                     .WithMessage(_message.EmptyString("ProductType"));
             });
         }
+        #endregion
     }
 }
 

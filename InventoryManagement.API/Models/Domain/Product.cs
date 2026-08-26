@@ -4,8 +4,12 @@ using System;
 
 namespace InventoryManagement.API.Models.Domain
 {
+    /// <summary>
+    /// Class that defines the Product model
+    /// </summary>
     public class Product : IEntityWithName, IHasId, ITenantOwned
     {
+        #region Properties
         public int Id { get; set; } //Primary Key
         public string Name { get; internal set; } = string.Empty; //Required and Unique
         public Guid ClientId { get; set; }
@@ -21,8 +25,7 @@ namespace InventoryManagement.API.Models.Domain
         public ProductType ProductType { get; set; }
 
         public List<AttributeValue> AttributeValues { get; set; } = new(); //Assigned at creation
-
-        public Product() { }
+        #endregion
     }
 
 }

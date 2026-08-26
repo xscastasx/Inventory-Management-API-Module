@@ -1,46 +1,51 @@
 ﻿using FluentValidation;
 using InventoryManagement.API.Configuration;
-using InventoryManagement.API.Exceptions;
-using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Interfaces.AttributeValues;
 using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Interfaces.Products;
 using InventoryManagement.API.Models;
 using InventoryManagement.API.Models.Domain;
-using InventoryManagement.API.Models.DTOs.ProductType;
 
 namespace InventoryManagement.API.Updaters
 {
+    /// <summary>
+    /// Updater for Product
+    /// </summary>
     public class ProductUpdater : EntityUpdater<Product, ProductUpdateDTO>, IProductUpdater
     {
+        #region Fields
         private readonly IAttributeValueService _attributeValueService;
+        #endregion
 
+        #region Constructor
         public ProductUpdater(AppDbContext db, IValidator<ProductUpdateDTO> validator, IMessageCatalog message,
             IAttributeValueService attributeValueService, ITenantContext tenant)
             : base(db, validator, message, tenant)
         {
             _attributeValueService = attributeValueService;
         }
+        #endregion
 
+        #region Methods
+
+        /// <summary>
+        /// Applies updates specific to Product
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <param name="dto"></param>
         protected override void ApplyEntitySpecificUpdates(Product entity, ProductUpdateDTO dto)
         {
-            // If attribute values were provided in the DTO, delegate update handling to the
-            // AttributeValueService which knows how to validate, remove existing values and add new ones.
             if (dto.attributeValues != null)
             {
-                // UpdateAttributeValuesAsync is asynchronous; run synchronously here because the
-                // updater pipeline is currently synchronous. This will modify the DbContext (remove/add)
-                // and the outer service will call SaveAsync() to persist changes.
                 _attributeValueService.UpdateAttributeValuesAsync(entity, dto.attributeValues).GetAwaiter().GetResult();
             }
         }
+        #endregion
     }
 
 }
-
-
-/*// Update attributes DON'T LOOK AT THIS ONE, I'M THINKING ABOUT PUTTING THIS IN IT'S OWN UPDATER
+/*// Update attributes
             if (dto.attributeValues is not null)
             {
                 foreach (var incoming in dto.attributeValues)

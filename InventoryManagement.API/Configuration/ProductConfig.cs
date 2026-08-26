@@ -4,8 +4,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace InventoryManagement.API.Configuration
 {
+    /// <summary>
+    /// Sets-up the Database table for Product
+    /// </summary>
     public class ProductConfig : IEntityTypeConfiguration<Product>
     {
+        #region Methods
+        /// <summary>
+        /// Configures the Product table
+        /// </summary>
+        /// <param name="builder"></param>
         public void Configure(EntityTypeBuilder<Product> builder)
         {
             builder.ToTable("Product");
@@ -18,6 +26,6 @@ namespace InventoryManagement.API.Configuration
                    .IsRequired()
                    .OnDelete(DeleteBehavior.Restrict);
         }
+        #endregion
     }
-
 }

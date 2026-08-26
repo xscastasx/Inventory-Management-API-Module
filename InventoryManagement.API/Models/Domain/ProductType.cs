@@ -3,10 +3,14 @@ using System.Diagnostics.Contracts;
 
 namespace InventoryManagement.API.Models.Domain
 {
+    /// <summary>
+    /// Class that defines the Product Type model
+    /// </summary>
     public class ProductType : IEntityWithName, IHasId, ITenantOwned
     {
+        #region Properties 
         public int Id { get; set; } //Primary Key
-        public string Name { get; internal set; } = string.Empty; //Required and Unique
+        public string Name { get; internal set; } = string.Empty;
         public Guid ClientId { get; set; }
         public Client Client { get; set; }
 
@@ -20,5 +24,6 @@ namespace InventoryManagement.API.Models.Domain
 
         public List<AttributeDefinition> AttributeDefinitions { get; set; } = new(); //A ProductType can have many AttDefinitions
         public List<Product> Products { get; set; } = new(); //A ProductType can have many Products
+        #endregion 
     }
 }

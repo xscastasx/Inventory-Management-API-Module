@@ -6,6 +6,6 @@ namespace InventoryManagement.API.Interfaces.Auth
 {
     public interface IUserService
     {
-        Task<Result<IdentityUser>> CreateAdminAsync(RegisterViewModel model);
+        Task<Result<IdentityResult>> CreateAdminAsync(RegisterViewModel model);
     }
 }

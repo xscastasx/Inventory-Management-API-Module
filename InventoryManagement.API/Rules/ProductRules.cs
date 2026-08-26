@@ -10,27 +10,48 @@ namespace InventoryManagement.API.Rules
 {
     public class ProductRules : IProductRules
     {
+        #region Fields
         private readonly AppDbContext _db;
         private readonly IProductTypeRules _productTypeRules;
         private readonly IMessageCatalog _message;
+        #endregion
 
+        #region Constructor
         public ProductRules(AppDbContext db, IProductTypeRules productTypeRules, IMessageCatalog messageCatalog)
         {
             _db = db;
             _productTypeRules = productTypeRules;
             _message = messageCatalog;
         }
-        public async Task<bool> CanDeleteAsync(int productId) //Returns true if the Product has no stock, allowing delete
+        #endregion
+
+        #region Methods
+
+        /// <summary>
+        /// Checks if the Product can be deleted
+        /// </summary>
+        /// <param name="productId"></param>
+        /// <returns></returns>
+        public async Task<bool> CanDeleteAsync(int productId)
         {
-            // ProductHasStock returns true when stock > 0. CanDeleteAsync should return
-            // true when the product has NO stock, so invert the result.
             return !await ProductHasStock(productId);
         }
 
-        public async Task<bool> ProductNameExistsAsync(string name) //Helper to validate if a Product with a given name exists
+        /// <summary>
+        /// Checks if a Product with the name exists
+        /// </summary>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        public async Task<bool> ProductNameExistsAsync(string name)
         {
             return await _db.Products.AnyAsync(p => p.Name == name);
         }
+
+        /// <summary>
+        /// Checks if the Product has stock
+        /// </summary>
+        /// <param name="productId"></param>
+        /// <returns></returns>
         private async Task<bool> ProductHasStock(int productId)
         {
             var stockValue = await _db.AttributeValues
@@ -45,7 +66,6 @@ namespace InventoryManagement.API.Rules
 
             return int.TryParse(stockValue, out var stock) && stock > 0;
         }
-
+        #endregion
     }
-
 }

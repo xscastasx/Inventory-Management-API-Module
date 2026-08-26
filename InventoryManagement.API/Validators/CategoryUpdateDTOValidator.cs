@@ -5,7 +5,11 @@ namespace InventoryManagement.API.Validators
 {
     public class CategoryUpdateDTOValidator : AbstractValidator<CategoryUpdateDTO>
     {
+        #region Fields
         private readonly IMessageCatalog _message;
+        #endregion
+
+        #region Constructor
         public CategoryUpdateDTOValidator(IMessageCatalog messageCatalog)
         {
             _message = messageCatalog;
@@ -17,5 +21,6 @@ namespace InventoryManagement.API.Validators
                     .WithMessage(_message.EmptyString("Category"));
             });
         }
+        #endregion
     }
 }

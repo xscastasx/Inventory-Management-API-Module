@@ -12,6 +12,7 @@
         string EntityWithEntityName(string entityA, string entityB);
         string EntityWithNoEntity(string entityA, string entityB);
         string EmptyString(string entity);
+        string EmptyId(string entity);
         string NoResults(string entity);
 
         string InvalidIds(string entity, IEnumerable<int> ids);
@@ -22,6 +23,7 @@
         string NoMatch(string password);
         string RegisteredEmail(string email);
         string TenantMismatch();
+        string TenantMismatchConflict(string entity);
     }
 }
 

@@ -4,9 +4,18 @@ using InventoryManagement.API.Models.Domain;
 
 namespace InventoryManagement.API.Mappers
 {
+    /// <summary>
+    /// Maps a ProductType
+    /// </summary>
     public static class ProductTypeMapper
     {
-        public static ProductTypeReadDTO ToReadDTO(ProductType type) //Maps the Entity to a DTO as to not expose anything
+        #region Methods
+        /// <summary>
+        /// Method for mapping a ProducType to a ProductTypeReadDTO
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns>A ProductTypeReadDTO</returns>
+        public static ProductTypeReadDTO ToReadDTO(ProductType type)
         {
             return new ProductTypeReadDTO
             {
@@ -24,5 +33,6 @@ namespace InventoryManagement.API.Mappers
                     .ToList()
             };
         }
+        #endregion
     }
 }

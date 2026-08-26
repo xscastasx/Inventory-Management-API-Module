@@ -2,18 +2,29 @@
 using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models;
 
-public class ProductUpdateDTOValidator : AbstractValidator<ProductUpdateDTO>
+namespace InventoryManagement.API.Validators
 {
-    private readonly IMessageCatalog _message;
-    public ProductUpdateDTOValidator(IMessageCatalog messageCatalog)
+    /// <summary>
+    /// Fluent Validation for Product Update DTO
+    /// </summary>
+    public class ProductUpdateDTOValidator : AbstractValidator<ProductUpdateDTO>
     {
-        _message = messageCatalog;
+        #region Fields
+        private readonly IMessageCatalog _message;
+        #endregion
 
-        When(x => x.Name is not null, () =>
+        #region Constructor
+        public ProductUpdateDTOValidator(IMessageCatalog messageCatalog)
         {
-            RuleFor(x => x.Name)
-                .NotEmpty().WithErrorCode("Product.Name.Empty")
-                .WithMessage(_message.EmptyString("Product"));
-        });
+            _message = messageCatalog;
+
+            When(x => x.Name is not null, () =>
+            {
+                RuleFor(x => x.Name)
+                    .NotEmpty().WithErrorCode("Product.Name.Empty")
+                    .WithMessage(_message.EmptyString("Product"));
+            });
+        }
+        #endregion
     }
 }

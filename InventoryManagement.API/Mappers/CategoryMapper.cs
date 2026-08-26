@@ -2,9 +2,17 @@
 
 namespace InventoryManagement.API.Mappers
 {
+    /// <summary>
+    /// Maps a Category to ReadDTO
+    /// </summary>
     public static class CategoryMapper
     {
-        public static CategoryReadDTO ToReadDTO (Category c) //Maps the Category entity created by a Factory through the Service to Controller
+        /// <summary>
+        /// Method for mapping a Category to a CategoryReadDTO
+        /// </summary>
+        /// <param name="c"></param>
+        /// <returns>A CategoryReadDTO</returns>
+        public static CategoryReadDTO ToReadDTO (Category c) 
         {
             return new CategoryReadDTO
             {

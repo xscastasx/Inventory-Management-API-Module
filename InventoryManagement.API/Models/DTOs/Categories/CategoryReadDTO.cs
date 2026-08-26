@@ -1,8 +1,13 @@
 ﻿namespace InventoryManagement.API.Models
 {
-    public class CategoryReadDTO //DTO for Reading a category
+    /// <summary>
+    /// DTO used when Reading a Category
+    /// </summary>
+    public class CategoryReadDTO
     {
+        #region Properties
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        #endregion
     }
 }

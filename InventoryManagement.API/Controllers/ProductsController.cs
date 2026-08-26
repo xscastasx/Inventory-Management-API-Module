@@ -6,22 +6,30 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace InventoryManagement.API.Controllers
 {
+    /// <summary>
+    /// Controller for Products
+    /// </summary>
     [ApiController]
     [Route("api/products")]
     public class ProductController : ControllerBase
     {
+        #region Fields
         private readonly IProductService _service;
+        #endregion
 
+        #region Constructor
         public ProductController(IProductService service)
         {
             _service = service;
         }
+        #endregion
 
+        #region Endpoints
         /// <summary>
         /// Endpoint to Create a Product
         /// </summary>
         /// <param name="dto"></param>
-        /// <returns>Result(ProductReadDTO)</returns>
+        /// <returns>Result.ProductReadDTO</returns>
         [HttpPost]
         [Authorize("AdminOnly")]
         public async Task<IActionResult> CreateProduct(ProductCreateDTO dto)
@@ -97,5 +105,6 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
+        #endregion
     }
 }

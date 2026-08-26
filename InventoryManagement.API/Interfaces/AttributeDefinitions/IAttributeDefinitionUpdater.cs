@@ -7,6 +7,8 @@ namespace InventoryManagement.API.Interfaces.AttributeDefinitions
 {
     public interface IAttributeDefinitionUpdater
     {
+        #region Methods 
         Task<Result<AttributeDefinition>> ApplyUpdatesAsync(AttributeDefinition entity, AttributeDefinitionUpdateDTO dto);
+        #endregion 
     }
 }

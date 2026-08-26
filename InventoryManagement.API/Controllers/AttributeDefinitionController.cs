@@ -6,22 +6,30 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryManagement.API.Controllers
 {
+    /// <summary>
+    /// Controller for Attribute Definition
+    /// </summary>
     [ApiController]
     [Route("api/attribute-definitions")]
     public class AttributeDefinitionController : ControllerBase
     {
+        #region Fields 
         private readonly IAttributeDefinitionService _service;
+        #endregion
 
+        #region Constructor 
         public AttributeDefinitionController(IAttributeDefinitionService service)
         {
             _service = service;
         }
+        #endregion
 
+        #region Endpoints 
         /// <summary>
         /// Endpoint for Creating an AttributeDefinition        
         /// </summary>
         /// <param name="dto"></param>
-        /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
+        /// <returns>An ActionResult</returns>
         [HttpPost]
         [Authorize("AdminOnly")]
         public async Task<IActionResult> Create(AttributeDefinitionCreateDTO dto)
@@ -44,7 +52,7 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for Reading the AttributeDefinition by it's Id
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
+        /// <returns>An ActionResult</returns>
         [HttpGet("{id:int}")]
         [Authorize]
         public async Task<IActionResult> GetById(int id)
@@ -58,7 +66,7 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for Reading ALL the AttributeDefinitions for a given ProductType
         /// </summary>
         /// <param name="productTypeId"></param>
-        /// <returns>A Result(List(AtrributeDefinitionReadDTO))</returns>
+        /// <returns>An ActionResult</returns>
         [HttpGet("product-type/{productTypeId:int}")]
         [Authorize]
         public async Task<IActionResult> GetByProductType(int productTypeId)
@@ -70,7 +78,7 @@ namespace InventoryManagement.API.Controllers
         /// <summary>
         /// Endpoint for Reading all the Attribute Definitions with their respective Product Type
         /// </summary>
-        /// <returns>A Result(List(AttributeDefinitionDTO))</returns>
+        /// <returns>An ActionResult</returns>
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetAll()
@@ -85,7 +93,7 @@ namespace InventoryManagement.API.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <param name="dto"></param>
-        /// <returns>A Result(AttributeDefinitionReadDTO)</returns>
+        /// <returns>An ActionResult</returns>
         [HttpPut("{id:int}")]
         [Authorize("AdminOnly")]
         public async Task<IActionResult> Update(int id, [FromBody] AttributeDefinitionUpdateDTO dto)
@@ -99,7 +107,7 @@ namespace InventoryManagement.API.Controllers
         /// Endpoint for deleting an AttributeDefinition
         /// </summary>
         /// <param name="id"></param>
-        /// <returns>A Result(bool)</returns>
+        /// <returns>An ActionResult</returns>
         [HttpDelete("{id:int}")]
         [Authorize("AdminOnly")]
         public async Task<IActionResult> Delete(int id)
@@ -108,5 +116,6 @@ namespace InventoryManagement.API.Controllers
 
             return result.ToActionResult();
         }
+        #endregion
     }
 }

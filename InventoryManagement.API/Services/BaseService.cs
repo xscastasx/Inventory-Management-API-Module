@@ -5,13 +5,17 @@ using InventoryManagement.API.Interfaces;
 using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-public abstract class BaseService //Normalizes responses 
+/// <summary>
+/// Base Service, mostly for normalized responses, db calls and queries
+/// </summary>
+public abstract class BaseService 
 {
     #region Fields
     protected readonly AppDbContext _db;
     protected readonly IMessageCatalog _message;
     protected readonly ServiceHelpers _helper;
     #endregion
+
     #region Constructor
     protected BaseService(AppDbContext db, IMessageCatalog message, ServiceHelpers helper)
     {
@@ -45,9 +49,12 @@ public abstract class BaseService //Normalizes responses
     /// <param name="code"></param>
     /// <param name="message"></param>
     /// <returns>Result.T.Failure object</returns>
-    protected Result<T> Conflict<T>(string code, string message)
+    protected Result<T> Conflict<T>(string entityName, string code, string message)
     {
-        var error = Error.Conflict(code, message);
+        var error = Error.Conflict(
+            $"{entityName}.{code}",
+            message
+            );
         return Result<T>.Failure(new List<Error> { error });
     }
 
@@ -58,9 +65,12 @@ public abstract class BaseService //Normalizes responses
     /// <param name="code"></param>
     /// <param name="message"></param>
     /// <returns>Result.T.Failure object</returns>
-    protected Result<T> BusinessRule<T>(string code, string message)
+    protected Result<T> BusinessRule<T>(string entityName, string code, string message)
     {
-        var error = Error.BusinessRule(code, message);
+        var error = Error.BusinessRule(
+            $"{entityName}.{code}",
+            message
+        );
         return Result<T>.Failure(new List<Error> { error });
     }
     
@@ -108,7 +118,7 @@ public abstract class BaseService //Normalizes responses
     protected async Task AddAsync<TEntity>(TEntity entity)
         where TEntity : class
     {
-        await _db.Set<TEntity>().AddAsync(entity);
+       await _db.Set<TEntity>().AddAsync(entity);
     }
 
     /// <summary>

@@ -9,10 +9,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.API.Services
 {
+    /// <summary>
+    /// Service for Attribute Values
+    /// </summary>
     public class AttributeValueService : BaseService, IAttributeValueService
     {
+        #region Fields
         private readonly AppDbContext _db;
         private readonly IAttributeValueBuilder _builder;
+        #endregion
+
+        #region Constructor
 
         public AttributeValueService(AppDbContext db, IAttributeValueBuilder builder, IMessageCatalog message, ServiceHelpers helper) 
             : base(db, message, helper)
@@ -20,8 +27,16 @@ namespace InventoryManagement.API.Services
             _db = db;
             _builder = builder;
         }
+        #endregion
 
-        //Create
+        #region Methods
+
+        /// <summary>
+        /// Method for Creating Attribute Values
+        /// </summary>
+        /// <param name="product"></param>
+        /// <param name="dtos"></param>
+        /// <returns>List.AttributeValue</returns>
         public async Task<List<AttributeValue>> CreateAttributeValuesAsync(Product product, List<AttributeValueDTO> dtos)
         {
             var definitions = await LoadDefinitionsAsync(product.ProductTypeId);
@@ -36,6 +51,12 @@ namespace InventoryManagement.API.Services
             return newValues;
         }
 
+        /// <summary>
+        /// Method for updating the Attribute Values for a Product
+        /// </summary>
+        /// <param name="product"></param>
+        /// <param name="dtos"></param>
+        /// <returns>List.AttributeVale</returns>
         public async Task<List<AttributeValue>> UpdateAttributeValuesAsync(Product product, List<AttributeValueDTO> dtos)
         {
             var definitions = await LoadDefinitionsAsync(product.ProductTypeId);
@@ -101,6 +122,12 @@ namespace InventoryManagement.API.Services
 
             return result;
         }
+
+        /// <summary>
+        /// Method for colleting the Attribute Definitions of a Product Type
+        /// </summary>
+        /// <param name="productTypeId"></param>
+        /// <returns>List.AttributeDefinition</returns>
         private async Task<List<AttributeDefinition>> LoadDefinitionsAsync(int productTypeId)
         {
             return await _db.AttributeDefinitions
@@ -108,6 +135,12 @@ namespace InventoryManagement.API.Services
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Method for validating the Definitions existing in the DTO
+        /// </summary>
+        /// <param name="definitions"></param>
+        /// <param name="dtos"></param>
+        /// <exception cref="BadRequestException"></exception>
         private void ValidateInvalidDefinitions(List<AttributeDefinition> definitions, List<AttributeValueDTO> dtos)
         {
             var invalidIds = dtos
@@ -120,6 +153,12 @@ namespace InventoryManagement.API.Services
                     $"Invalid AttributeDefinitionIds: {string.Join(", ", invalidIds)}");
         }
 
+        /// <summary>
+        /// Method for validating the Required Definitions for the DTO
+        /// </summary>
+        /// <param name="definitions"></param>
+        /// <param name="dtos"></param>
+        /// <exception cref="BadRequestException"></exception>
         private void ValidateRequiredAttributes(List<AttributeDefinition> definitions, List<AttributeValueDTO> dtos)
         {
             var missingRequired = definitions
@@ -133,14 +172,22 @@ namespace InventoryManagement.API.Services
                     $"Missing required attributes: {string.Join(", ", missingRequired)}");
         }
 
-        private async Task RemoveExistingValuesAsync(int productId)
-        {
-            var existingValues = await _db.AttributeValues
-                .Where(v => v.ProductId == productId)
-                .ToListAsync();
+        //private async Task RemoveExistingValuesAsync(int productId)
+        //{
+        //    var existingValues = await _db.AttributeValues
+        //        .Where(v => v.ProductId == productId)
+        //        .ToListAsync();
 
-            _db.AttributeValues.RemoveRange(existingValues);
-        }
+        //    _db.AttributeValues.RemoveRange(existingValues);
+        //}
+
+        /// <summary>
+        /// Private method for Creating Attribute Values
+        /// </summary>
+        /// <param name="definitions"></param>
+        /// <param name="dtos"></param>
+        /// <param name="productId"></param>
+        /// <returns>List.AttributeValue</returns>
         private List<AttributeValue> CreateAttributeValues(List<AttributeDefinition> definitions, List<AttributeValueDTO> dtos,
             int productId)
         {
@@ -165,7 +212,6 @@ namespace InventoryManagement.API.Services
 
             return result;
         }
-        
-
+        #endregion
     }
 }
