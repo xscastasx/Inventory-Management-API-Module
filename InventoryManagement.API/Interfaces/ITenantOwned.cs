@@ -7,7 +7,7 @@
     public interface ITenantOwned
     {
         #region Properties
-        Guid ClientId { get; }
+        Guid ClientId { get; set; }
         #endregion
     }
 }

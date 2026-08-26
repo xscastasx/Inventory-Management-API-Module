@@ -1,7 +1,7 @@
 ﻿namespace InventoryManagement.API.Interfaces
 {
     /// <summary>
-    /// Interface that allows the BaseUpdater to know what objects have Id
+    /// Interface that allows the BaseService to know what Entities have Ids
     /// </summary>
     public interface IHasId
     {

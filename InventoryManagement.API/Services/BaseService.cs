@@ -2,6 +2,7 @@
 using InventoryManagement.API.Configuration;
 using InventoryManagement.API.Helpers;
 using InventoryManagement.API.Interfaces;
+using InventoryManagement.API.Interfaces.Auth;
 using InventoryManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,14 +15,16 @@ public abstract class BaseService
     protected readonly AppDbContext _db;
     protected readonly IMessageCatalog _message;
     protected readonly ServiceHelpers _helper;
+    protected readonly ITenantContext _tenant;
     #endregion
 
     #region Constructor
-    protected BaseService(AppDbContext db, IMessageCatalog message, ServiceHelpers helper)
+    protected BaseService(AppDbContext db, IMessageCatalog message, ServiceHelpers helper, ITenantContext tenant)
     {
         _db = db;
         _message = message;
         _helper = helper;
+        _tenant = tenant;
     }
     #endregion
 
@@ -73,7 +76,23 @@ public abstract class BaseService
         );
         return Result<T>.Failure(new List<Error> { error });
     }
-    
+
+    /// <summary>
+    /// Method for normalizaing Tenant Mismatch responses
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="entityName"></param>
+    /// <returns></returns>
+    protected Result<T> TenantMismatch<T>(string entityName)
+    {
+        var error = Error.Unauthorized(
+            $"{entityName}.TenantMismatch",
+            _message.TenantMismatchConflict(entityName)
+        );
+
+        return Result<T>.Failure(new List<Error> { error });
+    }
+
     /// <summary>
     /// Saves into the database
     /// </summary>
@@ -87,9 +106,11 @@ public abstract class BaseService
     /// </summary>
     /// <typeparam name="TEntity"></typeparam>
     /// <returns>TEntity as IQueryable</returns>
-    protected IQueryable<TEntity> Query<TEntity>() where TEntity : class
+    protected IQueryable<TEntity> Query<TEntity>() 
+        where TEntity : class, ITenantOwned
     {
-        return _db.Set<TEntity>().AsQueryable();
+        return _db.Set<TEntity>()
+        .Where(e => e.ClientId == _tenant.ClientId);
     }
 
     /// <summary>
@@ -99,9 +120,11 @@ public abstract class BaseService
     /// <param name="id"></param>
     /// <returns>Result.T</returns>
     protected async Task<Result<TEntity>> FindOrNotFoundAsync<TEntity>(int id)
-        where TEntity : class
+        where TEntity : class, ITenantOwned, IHasId
     {
-        var entity = await _db.Set<TEntity>().FindAsync(id);
+        var entity = await _db.Set<TEntity>()
+        .Where(e => e.ClientId == _tenant.ClientId)
+        .FirstOrDefaultAsync(e => e.Id == id);
 
         if (entity == null)
             return NotFound<TEntity>(typeof(TEntity).Name);
@@ -118,7 +141,10 @@ public abstract class BaseService
     protected async Task AddAsync<TEntity>(TEntity entity)
         where TEntity : class
     {
-       await _db.Set<TEntity>().AddAsync(entity);
+        if (entity is ITenantOwned owned)
+            owned.ClientId = _tenant.ClientId;
+
+        await _db.Set<TEntity>().AddAsync(entity);
     }
 
     /// <summary>
@@ -128,9 +154,10 @@ public abstract class BaseService
     /// <param name="id"></param>
     /// <returns></returns>
     protected async Task<bool> ExistsAsync<TEntity>(int id)
-        where TEntity : class, IHasId
+        where TEntity : class, ITenantOwned, IHasId
     {
-        return await _db.Set<TEntity>().AnyAsync(e => e.Id == id);
+        return await _db.Set<TEntity>()
+        .AnyAsync(e => e.Id == id && e.ClientId == _tenant.ClientId);
     }
     #endregion
 }
